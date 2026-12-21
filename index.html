@@ -23,6 +23,12 @@
   <button value="signup">Sign up</button>
 </form>
 <p id="me" role="status"></p>
+<h2>Predict runs in the next over</h2>
+<p id="next"></p>
+<div id="buckets"><button value="0-5">0-5</button> <button value="6-10">6-10</button> <button value="11+">11+</button></div>
+<p id="result" role="status"></p>
+<h2>Leaderboard</h2>
+<ol id="board"><li>No predictions yet</li></ol>
 <p id="status" role="status">Connecting…</p>
 <ul id="feed" aria-label="Ball by ball"></ul>
 <script>
@@ -46,6 +52,9 @@
     ws.onmessage = event => {
       const b = JSON.parse(event.data);
       lastSeq = b.seq;
+      const ended = b.state.wickets === 10 || b.state.legal === 120;
+      target = ended ? { innings: b.innings + 1, over: 0 } : { innings: b.innings, over: b.over + 1 };
+      $("next").textContent = `Open for innings ${target.innings}, over ${target.over + 1}`;
       $("score").textContent = `${b.score.runs}/${b.score.wickets}`;
       $("info").textContent = `Innings ${b.innings}, overs ${b.score.overs}, run rate ${b.score.runRate}`;
       const li = document.createElement("li");
@@ -71,5 +80,34 @@
     } catch { $("me").textContent = "Cannot reach server. Try again."; }
   };
   connect();
+  let target = null;
+  async function loadBoard() {
+    try {
+      const { leaderboard } = await (await fetch("/api/matches/demo/leaderboard")).json();
+      if (!leaderboard.length) return;
+      $("board").replaceChildren(...leaderboard.map(row => {
+        const li = document.createElement("li");
+        li.textContent = `${row.name}: ${row.points} points`;
+        return li;
+      }));
+    } catch { $("result").textContent = "Could not load the leaderboard"; }
+  }
+  $("buckets").onclick = async event => {
+    if (!event.target.value || !target) return;
+    let token = null;
+    try { token = localStorage.getItem("token"); } catch {}
+    try {
+      const res = await fetch("/api/matches/demo/predictions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ ...target, bucket: event.target.value })
+      });
+      const data = await res.json();
+      $("result").textContent = res.ok ? `Saved ${data.bucket} for over ${data.over + 1}` : data.detail;
+      loadBoard();
+    } catch { $("result").textContent = "Cannot reach server. Try again."; }
+  };
+  loadBoard();
+  setInterval(loadBoard, 10000);
 </script>
 </html>

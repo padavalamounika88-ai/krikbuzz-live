@@ -2,6 +2,7 @@ import asyncio, json, os, random
 from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, WebSocket
 import auth
+import predictions
 from fastapi.responses import FileResponse
 from sqlalchemy import create_engine, text
 
@@ -65,12 +66,17 @@ def next_ball(state, seq):
             "state": s}
     return ball
 
+predictions.setup(engine, ball_lock, last_ball)
+
 async def bowl():
     async with ball_lock:
         last = await asyncio.to_thread(last_ball)
         state, seq = (last["state"], last["seq"]) if last else (new_innings(1), 0)
         ball = next_ball(state, seq + 1)
         await asyncio.to_thread(save, ball)
+        if predictions.over_finished(ball):
+            recent = await asyncio.to_thread(get_balls, "demo", ball["seq"] - 40)
+            await asyncio.to_thread(predictions.score, ball, recent)
         for queue in list(clients.get("demo", ())):
             queue.put_nowait(ball)
         return ball
@@ -91,6 +97,7 @@ async def lifespan(app):
 
 app = FastAPI(lifespan=lifespan)
 app.include_router(auth.router)
+app.include_router(predictions.router)
 
 @app.post("/api/matches/{match_id}/simulate")
 async def simulate(match_id: str, user=Depends(auth.admin_only)):
