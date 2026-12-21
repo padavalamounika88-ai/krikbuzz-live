@@ -1,6 +1,7 @@
 import asyncio, json, os, random
 from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, WebSocket
+import ai
 import auth
 import predictions
 from fastapi.responses import FileResponse
@@ -68,6 +69,8 @@ def next_ball(state, seq):
 
 predictions.setup(engine, ball_lock, last_ball)
 
+ai.setup(engine, get_balls, clients)
+
 async def bowl():
     async with ball_lock:
         last = await asyncio.to_thread(last_ball)
@@ -79,6 +82,7 @@ async def bowl():
             await asyncio.to_thread(predictions.score, ball, recent)
         for queue in list(clients.get("demo", ())):
             queue.put_nowait(ball)
+        ai.start_commentary(ball)
         return ball
 
 async def simulator():
@@ -97,6 +101,7 @@ async def lifespan(app):
 
 app = FastAPI(lifespan=lifespan)
 app.include_router(auth.router)
+app.include_router(ai.router)
 app.include_router(predictions.router)
 
 @app.post("/api/matches/{match_id}/simulate")
@@ -131,7 +136,9 @@ async def live(socket: WebSocket, matchId: str, since: int = 0):
             since = ball["seq"]
         while True:                                  # 3. send live balls, skip repeats
             ball = await queue.get()
-            if ball["seq"] > since:
+            if ball["type"] != "ball":  # chat and AI commentary
+                await socket.send_json(ball)
+            elif ball["seq"] > since:
                 await socket.send_json(ball)
                 since = ball["seq"]
     except Exception:

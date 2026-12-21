@@ -29,6 +29,13 @@
 <p id="result" role="status"></p>
 <h2>Leaderboard</h2>
 <ol id="board"><li>No predictions yet</li></ol>
+<h2>Ask the match</h2>
+<form id="ask"><input name="question" aria-label="Question" placeholder="Who is the top scorer?" required> <button>Ask</button></form>
+<p id="answer" role="status"></p>
+<h2>Fan chat</h2>
+<ul id="chat" aria-live="polite"></ul>
+<form id="say"><input name="text" aria-label="Message" maxlength="300" required> <button>Send</button></form>
+<p id="chatError" role="alert"></p>
 <p id="status" role="status">Connecting…</p>
 <ul id="feed" aria-label="Ball by ball"></ul>
 <script>
@@ -51,6 +58,12 @@
     ws.onclose = () => { $("status").textContent = "Offline. Reconnecting…"; setTimeout(connect, 2000); };
     ws.onmessage = event => {
       const b = JSON.parse(event.data);
+      if (b.type === "chat") return addChat(b);
+      if (b.type === "commentary") {
+        const line = $("b" + b.ballSeq);
+        if (line) line.textContent = `${line.dataset.over}  ${b.text}`;
+        return;
+      }
       lastSeq = b.seq;
       const ended = b.state.wickets === 10 || b.state.legal === 120;
       target = ended ? { innings: b.innings + 1, over: 0 } : { innings: b.innings, over: b.over + 1 };
@@ -59,6 +72,8 @@
       $("info").textContent = `Innings ${b.innings}, overs ${b.score.overs}, run rate ${b.score.runRate}`;
       const li = document.createElement("li");
       li.textContent = `${b.over}.${b.ball}  ${b.commentary}`;
+      li.id = "b" + b.seq;
+      li.dataset.over = `${b.over}.${b.ball}`;
       $("feed").prepend(li);
       if ($("feed").children.length > 30) $("feed").lastChild.remove();
     };
@@ -109,5 +124,37 @@
   };
   loadBoard();
   setInterval(loadBoard, 10000);
+  function addChat(m) {
+    const li = document.createElement("li");
+    li.textContent = `${m.name}: ${m.text}`;
+    $("chat").append(li);
+    if ($("chat").children.length > 20) $("chat").firstChild.remove();
+  }
+  async function post(path, body) {
+    let token = null;
+    try { token = localStorage.getItem("token"); } catch {}
+    const res = await fetch("/api/matches/demo/" + path, {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify(body)
+    });
+    return { ok: res.ok, data: await res.json() };
+  }
+  $("ask").onsubmit = async event => {
+    event.preventDefault();
+    $("answer").textContent = "Thinking…";
+    try {
+      const { data } = await post("ask", Object.fromEntries(new FormData(event.target)));
+      $("answer").textContent = data.answer || "Could not answer";
+    } catch { $("answer").textContent = "Cannot reach server"; }
+  };
+  $("say").onsubmit = async event => {
+    event.preventDefault();
+    try {
+      const { ok, data } = await post("chat", Object.fromEntries(new FormData(event.target)));
+      $("chatError").textContent = ok ? "" : data.detail;
+      if (ok) event.target.reset();
+    } catch { $("chatError").textContent = "Cannot reach server"; }
+  };
+  fetch("/api/matches/demo/chat").then(r => r.json()).then(d => d.messages.forEach(addChat)).catch(() => {});
 </script>
 </html>

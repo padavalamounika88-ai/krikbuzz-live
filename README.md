@@ -12,4 +12,4 @@ Done: demo match simulator, scoreboard, ball feed, WebSocket with replay.
 Login with fan and admin roles. Done: predictions, leaderboard, chat, moderation, AI commentary, Ask the match, tests.
 
 ## AI usage log
-- 21 Dec: Claude generated predictions and leaderboard.
+- 21 Dec: Claude generated chat and AI features.
