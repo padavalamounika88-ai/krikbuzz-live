@@ -4,40 +4,80 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Krikbuzz Live</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 480px; margin: auto; padding: 16px; background: #f3f7f4; color: #12261c; }
-  header { background: #0b5d3b; color: white; padding: 20px; border-radius: 12px; }
-  #score { font-size: 3rem; margin: 4px 0; }
-  li { padding: 10px 0; border-bottom: 1px solid #cddbd2; list-style: none; }
-  ul { padding: 0; }
+  :root { --green: #0b6b46; --dark: #06291c; --ink: #14241c; --muted: #5d7066; --line: #e2ebe6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; background: #eef4f1; color: var(--ink); }
+  header { background: linear-gradient(135deg, var(--dark), var(--green)); color: white; text-align: center; padding: 28px 16px 56px; }
+  h1 { margin: 0; font-size: 1.1rem; letter-spacing: 3px; text-transform: uppercase; }
+  #score { margin: 8px 0 0; font-size: clamp(3.5rem, 14vw, 6rem); font-weight: 800; font-variant-numeric: tabular-nums; }
+  #info { margin: 0; opacity: .85; }
+  #status { display: inline-block; margin: 14px 0 0; padding: 4px 14px; border-radius: 99px; background: #ffffff22; font-size: .85rem; }
+  main { max-width: 960px; margin: -32px auto 32px; padding: 0 12px; display: grid; gap: 16px; }
+  @media (min-width: 800px) { main { grid-template-columns: 1fr 1fr; } .wide { grid-column: 1 / -1; } }
+  section { background: white; border-radius: 16px; padding: 18px; box-shadow: 0 6px 20px #06291c14; min-width: 0; }
+  h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--green); }
+  form { display: flex; flex-wrap: wrap; gap: 8px; }
+  input { flex: 1 1 150px; min-width: 0; padding: 11px 12px; border: 1px solid #c8d8d0; border-radius: 10px; font: inherit; }
+  button { padding: 11px 18px; border: 0; border-radius: 10px; background: var(--green); color: white; font: inherit; font-weight: 600; cursor: pointer; }
+  button:hover { filter: brightness(1.15); }
+  input:focus-visible, button:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
+  #buckets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  ul, ol { margin: 0; padding: 0; list-style: none; }
+  li { padding: 10px 12px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  #board { counter-reset: rank; }
+  #board li { counter-increment: rank; }
+  #board li::before { content: "#" counter(rank); margin-right: 10px; font-weight: 700; color: var(--green); }
+  #chat, #feed { max-height: 320px; overflow-y: auto; }
+  #feed li.big { background: #e6f6ec; border-left: 4px solid var(--green); font-weight: 600; }
+  #feed li.out { background: #fdeceb; border-left: 4px solid #c62f24; font-weight: 600; }
+  #me, #result, #answer, #chatError, #next { margin: 10px 0 0; color: var(--muted); }
+  #next { margin: 0 0 10px; }
+  #say { margin-top: 10px; }
 </style>
 <header>
-  <h1>Krikbuzz Live</h1>
+  <h1>🏏 Krikbuzz Live</h1>
   <p id="score">Loading…</p>
   <p id="info"></p>
+  <p id="status" role="status">Connecting…</p>
 </header>
-<form id="auth">
-  <input name="name" placeholder="Name (sign up only)" aria-label="Name">
-  <input name="email" type="email" placeholder="Email" aria-label="Email" required>
-  <input name="password" type="password" minlength="6" placeholder="Password" aria-label="Password" required>
-  <button value="login">Log in</button>
-  <button value="signup">Sign up</button>
-</form>
-<p id="me" role="status"></p>
-<h2>Predict runs in the next over</h2>
-<p id="next"></p>
-<div id="buckets"><button value="0-5">0-5</button> <button value="6-10">6-10</button> <button value="11+">11+</button></div>
-<p id="result" role="status"></p>
-<h2>Leaderboard</h2>
-<ol id="board"><li>No predictions yet</li></ol>
-<h2>Ask the match</h2>
-<form id="ask"><input name="question" aria-label="Question" placeholder="Who is the top scorer?" required> <button>Ask</button></form>
-<p id="answer" role="status"></p>
-<h2>Fan chat</h2>
-<ul id="chat" aria-live="polite"></ul>
-<form id="say"><input name="text" aria-label="Message" maxlength="300" required> <button>Send</button></form>
-<p id="chatError" role="alert"></p>
-<p id="status" role="status">Connecting…</p>
-<ul id="feed" aria-label="Ball by ball"></ul>
+<main>
+  <section class="wide" aria-label="Account">
+    <h2>Join the match</h2>
+    <form id="auth">
+      <input name="name" placeholder="Name (sign up only)" aria-label="Name">
+      <input name="email" type="email" placeholder="Email" aria-label="Email" required>
+      <input name="password" type="password" minlength="6" placeholder="Password" aria-label="Password" required>
+      <button value="login">Log in</button>
+      <button value="signup">Sign up</button>
+    </form>
+    <p id="me" role="status"></p>
+  </section>
+  <section>
+    <h2>Predict the next over</h2>
+    <p id="next">Waiting for the next ball…</p>
+    <div id="buckets"><button value="0-5">0-5</button><button value="6-10">6-10</button><button value="11+">11+</button></div>
+    <p id="result" role="status"></p>
+  </section>
+  <section>
+    <h2>🏆 Leaderboard</h2>
+    <ol id="board"><li>No predictions yet</li></ol>
+  </section>
+  <section class="wide">
+    <h2>Ball by ball</h2>
+    <ul id="feed" aria-label="Ball by ball"></ul>
+  </section>
+  <section>
+    <h2>Fan chat</h2>
+    <ul id="chat" aria-live="polite"></ul>
+    <form id="say"><input name="text" aria-label="Message" placeholder="Cheer for your team…" maxlength="300" required><button>Send</button></form>
+    <p id="chatError" role="alert"></p>
+  </section>
+  <section>
+    <h2>Ask the match</h2>
+    <form id="ask"><input name="question" aria-label="Question" placeholder="Who is the top scorer?" required><button>Ask</button></form>
+    <p id="answer" role="status"></p>
+  </section>
+</main>
 <script>
   const $ = id => document.getElementById(id);
   let lastSeq = null;
@@ -73,6 +113,7 @@
       const li = document.createElement("li");
       li.textContent = `${b.over}.${b.ball}  ${b.commentary}`;
       li.id = "b" + b.seq;
+      li.className = b.wicket ? "out" : (b.runs >= 4 ? "big" : "");
       li.dataset.over = `${b.over}.${b.ball}`;
       $("feed").prepend(li);
       if ($("feed").children.length > 30) $("feed").lastChild.remove();
