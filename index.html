@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krikbuzz Live</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 480px; margin: auto; padding: 16px; background: #f3f7f4; color: #12261c; }
+  header { background: #0b5d3b; color: white; padding: 20px; border-radius: 12px; }
+  #score { font-size: 3rem; margin: 4px 0; }
+  li { padding: 10px 0; border-bottom: 1px solid #cddbd2; list-style: none; }
+  ul { padding: 0; }
+</style>
+<header>
+  <h1>Krikbuzz Live</h1>
+  <p id="score">Loading…</p>
+  <p id="info"></p>
+</header>
+<p id="status" role="status">Connecting…</p>
+<ul id="feed" aria-label="Ball by ball"></ul>
+<script>
+  const $ = id => document.getElementById(id);
+  let lastSeq = null;
+
+  async function connect() {
+    try {
+      if (lastSeq === null) {
+        const [match] = await (await fetch("/api/matches")).json();
+        lastSeq = Math.max(0, match.lastSeq - 12);
+      }
+    } catch {
+      $("status").textContent = "Cannot reach server. Retrying…";
+      return setTimeout(connect, 2000);
+    }
+    const scheme = location.protocol === "https:" ? "wss" : "ws";
+    const ws = new WebSocket(`${scheme}://${location.host}/ws?matchId=demo&since=${lastSeq}`);
+    ws.onopen = () => $("status").textContent = "Live";
+    ws.onclose = () => { $("status").textContent = "Offline. Reconnecting…"; setTimeout(connect, 2000); };
+    ws.onmessage = event => {
+      const b = JSON.parse(event.data);
+      lastSeq = b.seq;
+      $("score").textContent = `${b.score.runs}/${b.score.wickets}`;
+      $("info").textContent = `Innings ${b.innings}, overs ${b.score.overs}, run rate ${b.score.runRate}`;
+      const li = document.createElement("li");
+      li.textContent = `${b.over}.${b.ball}  ${b.commentary}`;
+      $("feed").prepend(li);
+      if ($("feed").children.length > 30) $("feed").lastChild.remove();
+    };
+  }
+  connect();
+</script>
+</html>
