@@ -9,7 +9,7 @@ Online: set DATABASE_URL (see .env.example). Without it, a local SQLite file is 
 
 ## Feature status
 Done: demo match simulator, scoreboard, ball feed, WebSocket with replay.
-Pending: auth and roles, predictions, leaderboard, chat, moderation, AI commentary, Ask the match, tests.
+Login with fan and admin roles. Pending: predictions, leaderboard, chat, moderation, AI commentary, Ask the match, tests.
 
 ## AI usage log
-- 21 Dec: Claude generated the first version of the simulator, API, WebSocket and page.
+- 21 Dec: Claude generated login and roles.

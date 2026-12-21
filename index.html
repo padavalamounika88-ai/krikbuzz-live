@@ -15,6 +15,14 @@
   <p id="score">Loading…</p>
   <p id="info"></p>
 </header>
+<form id="auth">
+  <input name="name" placeholder="Name (sign up only)" aria-label="Name">
+  <input name="email" type="email" placeholder="Email" aria-label="Email" required>
+  <input name="password" type="password" minlength="6" placeholder="Password" aria-label="Password" required>
+  <button value="login">Log in</button>
+  <button value="signup">Sign up</button>
+</form>
+<p id="me" role="status"></p>
 <p id="status" role="status">Connecting…</p>
 <ul id="feed" aria-label="Ball by ball"></ul>
 <script>
@@ -46,6 +54,22 @@
       if ($("feed").children.length > 30) $("feed").lastChild.remove();
     };
   }
+  $("auth").onsubmit = async event => {
+    event.preventDefault();
+    try {
+      const res = await fetch("/api/auth/" + event.submitter.value, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(event.target)))
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        $("me").textContent = typeof data.detail === "string" ? data.detail : "Check the name, email and password";
+        return;
+      }
+      try { localStorage.setItem("token", data.token); } catch {}
+      $("me").textContent = `Logged in as ${data.user.name} (${data.user.role})`;
+    } catch { $("me").textContent = "Cannot reach server. Try again."; }
+  };
   connect();
 </script>
 </html>

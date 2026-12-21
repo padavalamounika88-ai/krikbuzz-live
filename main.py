@@ -1,6 +1,7 @@
 import asyncio, json, os, random
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, WebSocket
+from fastapi import Depends, FastAPI, WebSocket
+import auth
 from fastapi.responses import FileResponse
 from sqlalchemy import create_engine, text
 
@@ -9,6 +10,8 @@ engine = create_engine(os.getenv("DATABASE_URL", "sqlite:///cricket.db"), pool_p
 with engine.begin() as db:
     db.execute(text("CREATE TABLE IF NOT EXISTS balls (match_id TEXT, seq INTEGER, data TEXT, PRIMARY KEY (match_id, seq))"))
 
+auth.setup(engine)
+ball_lock = asyncio.Lock()  # only one ball is created at a time
 clients = {}  # match id -> one queue per connected fan
 PLAYERS = ["Asha", "Ravi", "Kiran", "Meena", "Arjun", "Divya", "Sameer", "Neha", "Vikram", "Pooja", "Rahul"]
 BOWLERS = ["Imran", "Joseph", "Harpreet", "Lokesh", "Manoj"]
@@ -62,16 +65,20 @@ def next_ball(state, seq):
             "state": s}
     return ball
 
+async def bowl():
+    async with ball_lock:
+        last = await asyncio.to_thread(last_ball)
+        state, seq = (last["state"], last["seq"]) if last else (new_innings(1), 0)
+        ball = next_ball(state, seq + 1)
+        await asyncio.to_thread(save, ball)
+        for queue in list(clients.get("demo", ())):
+            queue.put_nowait(ball)
+        return ball
+
 async def simulator():
-    last = await asyncio.to_thread(last_ball)
-    state, seq = (last["state"], last["seq"]) if last else (new_innings(1), 0)
     while True:
         try:
-            ball = next_ball(state, seq + 1)
-            await asyncio.to_thread(save, ball)
-            state, seq = ball["state"], ball["seq"]
-            for queue in list(clients.get("demo", ())):
-                queue.put_nowait(ball)
+            await bowl()
         except Exception as error:
             print("simulator error:", error)
         await asyncio.sleep(2.5)
@@ -83,6 +90,11 @@ async def lifespan(app):
     task.cancel()
 
 app = FastAPI(lifespan=lifespan)
+app.include_router(auth.router)
+
+@app.post("/api/matches/{match_id}/simulate")
+async def simulate(match_id: str, user=Depends(auth.admin_only)):
+    return await bowl()
 
 @app.get("/")
 def home():
