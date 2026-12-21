@@ -33,7 +33,7 @@ def save(ball):
     with engine.begin() as db:
         db.execute(text("INSERT INTO balls VALUES ('demo', :s, :d)"), {"s": ball["seq"], "d": json.dumps(ball)})
         # keep the database small on a free plan
-        db.execute(text("DELETE FROM balls WHERE seq < :old"), {"old": ball["seq"] - 20000})
+        db.execute(text("DELETE FROM balls WHERE seq < :old"), {"old": ball["seq"] - 3000})
 
 def new_innings(number):
     return {"innings": number, "runs": 0, "wickets": 0, "legal": 0, "striker": 0, "partner": 1}
@@ -126,12 +126,14 @@ def balls(match_id: str, since: int = 0):
     return {"balls": get_balls(match_id, since)}
 
 @app.websocket("/ws")
-async def live(socket: WebSocket, matchId: str, since: int = 0):
+async def live(socket: WebSocket, matchId: str, since: int | None = None):
     await socket.accept()
     queue = asyncio.Queue()
     clients.setdefault(matchId, set()).add(queue)  # 1. start collecting live balls
     try:
-        for ball in await asyncio.to_thread(get_balls, matchId, since):  # 2. send missed balls
+        missed = [] if since is None else await asyncio.to_thread(get_balls, matchId, since)
+        since = since or 0
+        for ball in missed:  # 2. send missed balls
             await socket.send_json(ball)
             since = ball["seq"]
         while True:                                  # 3. send live balls, skip repeats

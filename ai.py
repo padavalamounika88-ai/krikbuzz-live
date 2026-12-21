@@ -48,8 +48,8 @@ async def comment(ball):
     global busy
     try:
         facts = json.dumps({k: ball[k] for k in ("bowler", "batter", "runs", "extras", "wicket")})
-        line = await asyncio.to_thread(llm, "Write one short cricket commentary line using only this data. Extras 1 means a wide. No numbers except those in the data.", facts)
-        if line and grounded(line, facts):
+        line = await asyncio.to_thread(llm, "Write one short cricket commentary line using only this data. Extras 1 means a wide. No numbers except those in the data. Never mention milestones, ducks, totals, streaks or earlier balls.", facts)
+        if line and grounded(line, facts) and not re.search(r"duck|century|fifty|hundred|hat.?trick|again|another|maiden", line, re.I):
             ball["commentary"] = line
             with engine.begin() as db:
                 db.execute(text("UPDATE balls SET data=:d WHERE match_id='demo' AND seq=:s"), {"d": json.dumps(ball), "s": ball["seq"]})
