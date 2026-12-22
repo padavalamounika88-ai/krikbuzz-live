@@ -2,200 +2,414 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Krikbuzz Live</title>
+<meta name="theme-color" content="#0b1324">
+<title>Krikbuzz Live · Real-time cricket</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏏</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --green: #0b6b46; --dark: #06291c; --ink: #14241c; --muted: #5d7066; --line: #e2ebe6; }
+  :root { --bg: #0b1324; --surface: #111b31; --surface2: #16233f; --edge: #223253; --ink: #e8eefc; --muted: #8a9bbd; --accent: #10b981; --accent2: #059669; --red: #ef4444; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; background: #eef4f1; color: var(--ink); }
-  header { background: linear-gradient(135deg, var(--dark), var(--green)); color: white; text-align: center; padding: 28px 16px 56px; }
-  h1 { margin: 0; font-size: 1.1rem; letter-spacing: 3px; text-transform: uppercase; }
-  #score { margin: 8px 0 0; font-size: clamp(3.5rem, 14vw, 6rem); font-weight: 800; font-variant-numeric: tabular-nums; }
-  #info { margin: 0; opacity: .85; }
-  #status { display: inline-block; margin: 14px 0 0; padding: 4px 14px; border-radius: 99px; background: #ffffff22; font-size: .85rem; }
-  main { max-width: 960px; margin: -32px auto 32px; padding: 0 12px; display: grid; gap: 16px; }
-  @media (min-width: 800px) { main { grid-template-columns: 1fr 1fr; } .wide { grid-column: 1 / -1; } }
-  section { background: white; border-radius: 16px; padding: 18px; box-shadow: 0 6px 20px #06291c14; min-width: 0; }
-  h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--green); }
-  form { display: flex; flex-wrap: wrap; gap: 8px; }
-  input { flex: 1 1 150px; min-width: 0; padding: 11px 12px; border: 1px solid #c8d8d0; border-radius: 10px; font: inherit; }
-  button { padding: 11px 18px; border: 0; border-radius: 10px; background: var(--green); color: white; font: inherit; font-weight: 600; cursor: pointer; }
-  button:hover { filter: brightness(1.15); }
-  input:focus-visible, button:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
-  #buckets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Inter, "Segoe UI", system-ui, sans-serif; line-height: 1.5; }
+  a { color: inherit; }
+  h1, h2, h3, .num { font-family: Oswald, Inter, sans-serif; font-weight: 500; letter-spacing: .5px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  /* navigation */
+  nav { position: sticky; top: 0; z-index: 10; background: #0b1324ee; backdrop-filter: blur(12px); border-bottom: 1px solid var(--edge); }
+  nav .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding-top: 10px; padding-bottom: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: Oswald, sans-serif; font-size: 1.3rem; text-decoration: none; text-transform: uppercase; letter-spacing: 1px; }
+  .logo { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .links { display: flex; gap: 2px; order: 3; width: 100%; overflow-x: auto; }
+  .links a { padding: 8px 14px; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 500; font-size: .93rem; white-space: nowrap; }
+  .links a:hover { color: var(--ink); background: var(--surface); }
+  .links a.on { color: white; background: var(--surface2); box-shadow: inset 0 -2px var(--accent); }
+  .grow { flex: 1; }
+  @media (min-width: 820px) { .links { order: 0; width: auto; } }
+  .pill { padding: 4px 12px; border-radius: 99px; border: 1px solid var(--edge); font-size: .78rem; color: var(--muted); }
+  .pill.live { color: #6ee7b7; border-color: #10b98166; background: #10b9811a; }
+  #userBox { display: flex; align-items: center; gap: 10px; font-size: .88rem; color: var(--muted); }
+  button { padding: 11px 20px; border: 0; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; font: inherit; font-weight: 600; cursor: pointer; transition: transform .12s, filter .2s; }
+  button:hover { filter: brightness(1.1); } button:active { transform: scale(.97); }
+  button.ghost { background: transparent; border: 1px solid var(--edge); color: var(--ink); padding: 6px 14px; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid #6ee7b7; outline-offset: 2px; }
+  /* score strip */
+  #mini { background: #0e1830; border-bottom: 1px solid var(--edge); font-size: .88rem; }
+  #mini .wrap { display: flex; flex-wrap: wrap; gap: 4px 18px; padding-top: 8px; padding-bottom: 8px; color: var(--muted); }
+  #mini b { color: var(--ink); font-family: Oswald, sans-serif; font-size: 1.05rem; font-weight: 500; }
+  /* shared */
+  .view { padding: 26px 0 50px; animation: fade .35s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } }
+  .title { margin: 0 0 4px; font-size: 1.9rem; } .sub { margin: 0 0 22px; color: var(--muted); }
+  .card { background: var(--surface); border: 1px solid var(--edge); border-radius: 16px; padding: 20px; box-shadow: 0 6px 22px #0005; min-width: 0; }
+  .card h3 { margin: 0 0 14px; font-size: 1.05rem; color: #cbd8f2; text-transform: uppercase; letter-spacing: 1.2px; }
+  .grid2 { display: grid; gap: 16px; } @media (min-width: 860px) { .grid2 { grid-template-columns: 1.4fr 1fr; } }
   ul, ol { margin: 0; padding: 0; list-style: none; }
-  li { padding: 10px 12px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-  #board { counter-reset: rank; }
-  #board li { counter-increment: rank; }
-  #board li::before { content: "#" counter(rank); margin-right: 10px; font-weight: 700; color: var(--green); }
-  #chat, #feed { max-height: 320px; overflow-y: auto; }
-  #feed li.big { background: #e6f6ec; border-left: 4px solid var(--green); font-weight: 600; }
-  #feed li.out { background: #fdeceb; border-left: 4px solid #c62f24; font-weight: 600; }
-  #me, #result, #answer, #chatError, #next { margin: 10px 0 0; color: var(--muted); }
-  #next { margin: 0 0 10px; }
-  #say { margin-top: 10px; }
+  .list li { padding: 11px 4px; border-bottom: 1px solid var(--edge); display: flex; gap: 12px; overflow-wrap: anywhere; }
+  .list li:last-child { border-bottom: 0; }
+  .ov { flex: none; min-width: 46px; font-family: Oswald, sans-serif; color: var(--muted); }
+  .list li.big { box-shadow: inset 3px 0 var(--accent); background: #10b9810f; padding-left: 10px; }
+  .list li.out { box-shadow: inset 3px 0 var(--red); background: #ef44440f; padding-left: 10px; }
+  .note { margin: 12px 0 0; min-height: 1.3em; color: var(--muted); } .note.error { color: #fca5a5; }
+  input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--edge); background: var(--bg); color: var(--ink); font: inherit; }
+  input::placeholder { color: #5f7194; }
+  form { display: flex; gap: 10px; } .stack { flex-direction: column; }
+  /* login */
+  #v-login { padding: 0; min-height: 100vh; display: grid; }
+  @media (min-width: 860px) { #v-login { grid-template-columns: 1.1fr 1fr; } }
+  .brandpane { padding: 48px 36px; display: flex; flex-direction: column; justify-content: center; background: radial-gradient(circle at 20% 10%, #0f5f45, transparent 60%), linear-gradient(160deg, #0d3b2e, #0b1324); }
+  .brandpane h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); margin: 18px 0 10px; line-height: 1.1; }
+  .brandpane ul { margin-top: 18px; color: #c5d6ee; } .brandpane li { padding: 6px 0; }
+  .formpane { display: grid; place-items: center; padding: 28px 16px; }
+  .formpane .card { width: 100%; max-width: 410px; padding: 28px; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 18px; border-radius: 12px; background: var(--bg); }
+  .tabs button { background: transparent; color: var(--muted); padding: 9px; } .tabs button.on { background: var(--surface2); color: white; box-shadow: none; }
+  .formpane label { display: block; margin: 0 0 6px; font-size: .85rem; color: var(--muted); } .formpane .field { margin-bottom: 14px; }
+  .guest { display: block; margin-top: 16px; text-align: center; color: var(--muted); font-size: .9rem; }
+  /* home scoreboard */
+  .hero { padding: 26px 20px; text-align: center; background: repeating-linear-gradient(90deg, #ffffff06 0 60px, transparent 60px 120px), linear-gradient(135deg, #0f4b39, #0e2240 75%); }
+  .eyebrow { margin: 0; font-size: .75rem; letter-spacing: 3px; color: #6ee7b7; font-weight: 600; }
+  #score { margin: 4px 0; font-family: Oswald, sans-serif; font-size: clamp(4.5rem, 16vw, 7.5rem); line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #pips { display: flex; justify-content: center; gap: 5px; margin-bottom: 14px; }
+  .pip { width: 22px; height: 5px; border-radius: 3px; background: #ffffff2e; } .pip.out { background: var(--red); }
+  .stats { display: inline-flex; gap: 30px; padding: 10px 26px; border-radius: 12px; background: #0b132466; border: 1px solid #ffffff1a; }
+  .stats small { display: block; color: var(--muted); font-size: .68rem; letter-spacing: 2px; text-transform: uppercase; }
+  .stats b { font-family: Oswald, sans-serif; font-size: 1.45rem; font-weight: 500; }
+  #who { margin: 14px 0 6px; color: #b4c6e6; }
+  .thisover { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; } .thisover span { font-size: .7rem; letter-spacing: 2px; color: var(--muted); }
+  #chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; min-height: 38px; }
+  .chip { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: #ffffff14; border: 1px solid #ffffff26; font-weight: 600; animation: drop .3s; }
+  @keyframes drop { from { transform: translateY(-10px); opacity: 0; } }
+  .chip.four { background: #10b98133; border-color: var(--accent); } .chip.six { background: var(--accent); border-color: var(--accent); }
+  .chip.wicket { background: var(--red); border-color: var(--red); } .chip.wide { background: #3b82f633; border-color: #3b82f6; font-size: .78rem; }
+  #latest { margin: 14px 0 0; min-height: 1.4em; color: #cfe0f7; font-style: italic; }
+  .tiles { display: grid; gap: 12px; margin-top: 16px; grid-template-columns: repeat(2, 1fr); } @media (min-width: 700px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
+  .tile { display: block; padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--edge); text-decoration: none; transition: border-color .2s, transform .2s; }
+  .tile:hover { border-color: var(--accent); transform: translateY(-2px); } .tile b { display: block; font-size: 1.05rem; } .tile span { color: var(--muted); font-size: .85rem; }
+  /* predict */
+  #buckets { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); }
+  #buckets button { display: flex; flex-direction: column; gap: 2px; padding: 22px 8px; background: var(--surface2); border: 1px solid var(--edge); } #buckets button:hover { border-color: var(--accent); }
+  #buckets .num { font-size: 1.9rem; } #buckets small { color: var(--muted); font-weight: 400; }
+  .board li, .top li { display: flex; justify-content: space-between; padding: 11px 4px; border-bottom: 1px solid var(--edge); } .board li:last-child, .top li:last-child { border: 0; }
+  .board b, .top b { color: #6ee7b7; font-family: Oswald, sans-serif; font-weight: 500; }
+  /* commentary filters */
+  .filters { display: flex; gap: 8px; margin-bottom: 14px; } .filters button { background: transparent; border: 1px solid var(--edge); color: var(--muted); padding: 7px 16px; } .filters button.on { background: var(--surface2); color: white; border-color: var(--accent); }
+  #feed.only-out li:not(.out), #feed.only-big li:not(.big) { display: none; }
+  /* chat and ask */
+  #chat, #convo { height: 46vh; min-height: 260px; overflow-y: auto; margin-bottom: 14px; }
+  #chat li { display: flex; gap: 10px; padding: 8px 2px; } .av { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--surface2); border: 1px solid var(--edge); font-weight: 600; font-size: .85rem; }
+  .bub { max-width: 82%; width: fit-content; margin: 8px 0; padding: 10px 14px; border-radius: 14px; background: var(--surface2); } .bub.me { margin-left: auto; background: var(--accent2); }
+  .ideas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; } .ideas button { background: transparent; border: 1px solid var(--edge); color: #b4c6e6; padding: 7px 14px; font-weight: 500; }
+  /* subtle notification */
+  #toast { position: fixed; left: 16px; bottom: 16px; padding: 10px 16px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--edge); border-left: 3px solid var(--accent); font-size: .9rem; box-shadow: 0 8px 24px #0008; transform: translateX(-130%); transition: transform .3s; z-index: 20; }
+  #toast.show { transform: none; } #toast.wicket { border-left-color: var(--red); }
+  footer { text-align: center; padding: 10px 16px 30px; color: #5f7194; font-size: .82rem; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
-<header>
-  <h1>🏏 Krikbuzz Live</h1>
-  <p id="score">Loading…</p>
-  <p id="info"></p>
-  <p id="status" role="status">Connecting…</p>
-</header>
-<main>
-  <section class="wide" aria-label="Account">
-    <h2>Join the match</h2>
-    <form id="auth">
-      <input name="name" placeholder="Name (sign up only)" aria-label="Name">
-      <input name="email" type="email" placeholder="Email" aria-label="Email" required>
-      <input name="password" type="password" minlength="6" placeholder="Password" aria-label="Password" required>
-      <button value="login">Log in</button>
-      <button value="signup">Sign up</button>
+
+<nav id="nav" hidden>
+  <div class="wrap">
+    <a class="brand" href="#/home"><span class="logo">🏏</span>Krikbuzz</a>
+    <span class="links" id="links">
+      <a href="#/home" data-page="home">Live</a><a href="#/predict" data-page="predict">Predict</a><a href="#/commentary" data-page="commentary">Commentary</a><a href="#/chat" data-page="chat">Chat</a><a href="#/ask" data-page="ask">Ask AI</a>
+    </span>
+    <span class="grow"></span>
+    <span id="status" class="pill" role="status">Connecting…</span>
+    <div id="userBox"><span id="userName"></span><button id="logout" class="ghost">Log out</button></div>
+  </div>
+</nav>
+<div id="mini" hidden><div class="wrap"><span>● LIVE</span><b id="miniScore">—</b><span id="miniInfo"></span><span id="miniWho"></span></div></div>
+
+<section id="v-login" class="view" hidden>
+  <div class="brandpane">
+    <span class="logo" style="width:46px;height:46px;font-size:1.5rem">🏏</span>
+    <h1>Every ball.<br>Every second.</h1>
+    <p style="color:#c5d6ee;max-width:420px">Follow the match live, predict each over, chat with fans and ask the AI anything about the game.</p>
+    <ul><li>⚡ Live score in under a second</li><li>🎯 Predict overs and climb the leaderboard</li><li>🤖 Ask the match, get grounded answers</li></ul>
+  </div>
+  <div class="formpane"><div class="card">
+    <div class="tabs" role="tablist"><button id="tabLogin" class="on" role="tab">Log in</button><button id="tabSignup" role="tab">Sign up</button></div>
+    <form id="auth" class="stack">
+      <div class="field" id="nameField" hidden><label for="fName">Name</label><input id="fName" name="name" placeholder="Your name"></div>
+      <div class="field"><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" placeholder="you@example.com" required></div>
+      <div class="field"><label for="fPass">Password</label><input id="fPass" name="password" type="password" minlength="6" placeholder="At least 6 characters" required></div>
+      <button id="authBtn">Log in</button>
     </form>
-    <p id="me" role="status"></p>
-  </section>
-  <section>
-    <h2>Predict the next over</h2>
-    <p id="next">Waiting for the next ball…</p>
-    <div id="buckets"><button value="0-5">0-5</button><button value="6-10">6-10</button><button value="11+">11+</button></div>
-    <p id="result" role="status"></p>
-  </section>
-  <section>
-    <h2>🏆 Leaderboard</h2>
-    <ol id="board"><li>No predictions yet</li></ol>
-  </section>
-  <section class="wide">
-    <h2>Ball by ball</h2>
-    <ul id="feed" aria-label="Ball by ball"></ul>
-  </section>
-  <section>
-    <h2>Fan chat</h2>
-    <ul id="chat" aria-live="polite"></ul>
-    <form id="say"><input name="text" aria-label="Message" placeholder="Cheer for your team…" maxlength="300" required><button>Send</button></form>
-    <p id="chatError" role="alert"></p>
-  </section>
-  <section>
-    <h2>Ask the match</h2>
-    <form id="ask"><input name="question" aria-label="Question" placeholder="Who is the top scorer?" required><button>Ask</button></form>
-    <p id="answer" role="status"></p>
-  </section>
-</main>
+    <p id="me" class="note" role="status"></p>
+    <a href="#/home" id="guest" class="guest">Just watching? Continue as guest →</a>
+  </div></div>
+</section>
+
+<section id="v-home" class="view" hidden><div class="wrap">
+  <div class="card hero">
+    <p class="eyebrow">LIVE · DEMO XI · T20</p>
+    <p id="score" aria-live="polite">—</p>
+    <div id="pips" aria-label="Wickets fallen"></div>
+    <div class="stats"><div><small>Overs</small><b id="overs">0.0</b></div><div><small>Run rate</small><b id="rr">0.00</b></div><div><small>Innings</small><b id="inn">–</b></div></div>
+    <p id="who"></p>
+    <div class="thisover"><span>THIS OVER</span><div id="chips" aria-label="Balls this over"></div></div>
+    <p id="latest"></p>
+  </div>
+  <div class="tiles">
+    <a class="tile" href="#/predict"><b>🎯 Predict</b><span>Guess the next over</span></a>
+    <a class="tile" href="#/commentary"><b>📝 Commentary</b><span>Ball by ball</span></a>
+    <a class="tile" href="#/chat"><b>💬 Fan chat</b><span>Talk with fans</span></a>
+    <a class="tile" href="#/ask"><b>🤖 Ask AI</b><span>Stats in seconds</span></a>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><h3>Latest commentary</h3><ul id="homeFeed" class="list"></ul></div>
+    <div class="card"><h3>Top predictors</h3><ol id="homeBoard" class="top"><li>No predictions yet</li></ol></div>
+  </div>
+</div></section>
+
+<section id="v-predict" class="view" hidden><div class="wrap">
+  <h1 class="title">Predict</h1><p class="sub">Pick the runs bucket for the next over. Right range 10 points, neighbouring range 3.</p>
+  <div class="grid2">
+    <div class="card"><h3>Next over</h3><p id="next" class="note" style="margin:0 0 14px">Waiting for the next ball…</p>
+      <div id="buckets"><button value="0-5"><span class="num">0-5</span><small>Quiet over</small></button><button value="6-10"><span class="num">6-10</span><small>Steady over</small></button><button value="11+"><span class="num">11+</span><small>Big over</small></button></div>
+      <p id="result" class="note" role="status"></p></div>
+    <div class="card"><h3>🏆 Leaderboard</h3><ol id="board" class="board"><li>No predictions yet. Be the first!</li></ol></div>
+  </div>
+</div></section>
+
+<section id="v-commentary" class="view" hidden><div class="wrap">
+  <h1 class="title">Commentary</h1><p class="sub">Every delivery as it happens.</p>
+  <div class="card">
+    <div class="filters" id="filters"><button class="on" data-f="">All</button><button data-f="only-out">Wickets</button><button data-f="only-big">Boundaries</button></div>
+    <ul id="feed" class="list" aria-label="Ball by ball"></ul>
+  </div>
+</div></section>
+
+<section id="v-chat" class="view" hidden><div class="wrap">
+  <h1 class="title">Fan chat</h1><p class="sub">Be kind. Abusive messages are blocked automatically.</p>
+  <div class="card"><ul id="chat" aria-live="polite"></ul>
+    <form id="say"><input name="text" aria-label="Message" placeholder="Say something about the match…" maxlength="300" required><button>Send</button></form>
+    <p id="chatError" class="note error" role="alert"></p></div>
+</div></section>
+
+<section id="v-ask" class="view" hidden><div class="wrap">
+  <h1 class="title">Ask AI</h1><p class="sub">Answers come only from this match's data.</p>
+  <div class="card">
+    <div class="ideas"><button data-q="Who is the top scorer?">Top scorer</button><button data-q="What is the score?">Score</button><button data-q="Who has taken wickets?">Wickets</button></div>
+    <div id="convo" aria-live="polite"></div>
+    <form id="ask"><input name="question" aria-label="Question" placeholder="Ask about the match…" required><button>Ask</button></form>
+  </div>
+</div></section>
+
+<footer id="foot" hidden>Krikbuzz Live · demo match with simulated balls · built for the India AI Open</footer>
+<div id="toast" role="status" aria-live="polite"></div>
 <script>
   const $ = id => document.getElementById(id);
-  let lastSeq = null;
+  const PAGES = ["login", "home", "predict", "commentary", "chat", "ask"];
+  let lastSeq = null, target = null, recent = [], items = [], live = false, toastTimer, mode = "login";
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+    del(k) { try { localStorage.removeItem(k); } catch {} }
+  };
+  const getUser = () => { try { return JSON.parse(store.get("user")); } catch { return null; } };
+  const make = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls || "", textContent: text || "" });
 
+  /* ---------- pages ---------- */
+  function route() {
+    const user = getUser();
+    let page = location.hash.replace(/^#\/?/, "") || "home";
+    if (!PAGES.includes(page)) page = "home";
+    if (!user && !sessionStorage.getItem("guest") && page !== "login") return void (location.hash = "#/login");
+    if (user && page === "login") return void (location.hash = "#/home");
+    PAGES.forEach(p => $("v-" + p).hidden = p !== page);
+    ["nav", "mini", "foot"].forEach(id => $(id).hidden = page === "login");
+    document.querySelectorAll("#links a").forEach(a => a.classList.toggle("on", a.dataset.page === page));
+    $("userBox").hidden = !user;
+    if (user) $("userName").textContent = `${user.name} (${user.role})`;
+    document.title = (page === "home" ? "Live" : page[0].toUpperCase() + page.slice(1)) + " · Krikbuzz Live";
+    window.scrollTo(0, 0);
+    if (page === "predict" || page === "home") loadBoard();
+  }
+  window.onhashchange = route;
+  $("logout").onclick = () => { store.del("token"); store.del("user"); sessionStorage.removeItem("guest"); location.hash = "#/login"; route(); };
+  $("guest").onclick = () => sessionStorage.setItem("guest", "1");
+
+  /* ---------- login ---------- */
+  function setMode(m) {
+    mode = m;
+    $("nameField").hidden = m === "login";
+    $("authBtn").textContent = m === "login" ? "Log in" : "Create account";
+    $("tabLogin").classList.toggle("on", m === "login");
+    $("tabSignup").classList.toggle("on", m === "signup");
+    $("me").textContent = "";
+  }
+  $("tabLogin").onclick = () => setMode("login");
+  $("tabSignup").onclick = () => setMode("signup");
+  async function post(path, body) {
+    const res = await fetch("/api/" + path, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${store.get("token")}` }, body: JSON.stringify(body) });
+    return { ok: res.ok, data: await res.json() };
+  }
+  const message = data => typeof data.detail === "string" ? data.detail : "Please check what you typed";
+  $("auth").onsubmit = async event => {
+    event.preventDefault();
+    const body = Object.fromEntries(new FormData(event.target));
+    if (mode === "login") delete body.name;
+    try {
+      const { ok, data } = await post("auth/" + mode, body);
+      if (!ok) { $("me").className = "note error"; $("me").textContent = message(data); return; }
+      store.set("token", data.token);
+      store.set("user", JSON.stringify(data.user));
+      event.target.reset();
+      location.hash = "#/home";
+      route();
+    } catch { $("me").className = "note error"; $("me").textContent = "Cannot reach server. Try again."; }
+  };
+
+  /* ---------- live match ---------- */
+  function toast(text, kind) {
+    $("toast").textContent = text;
+    $("toast").className = "show " + kind;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2400);
+  }
+  function chip(b) {
+    const kind = b.wicket ? "wicket" : b.extras ? "wide" : b.runs === 4 ? "four" : b.runs === 6 ? "six" : "";
+    return make("span", "chip " + kind, b.wicket ? "W" : b.extras ? "Wd" : b.runs);
+  }
+  function row(it) {
+    const li = make("li", it.cls);
+    li.append(make("span", "ov", it.over), make("span", "", it.text));
+    return li;
+  }
+  function renderFeeds() {
+    const all = [...items].reverse();
+    $("feed").replaceChildren(...all.map(row));
+    $("homeFeed").replaceChildren(...all.slice(0, 6).map(row));
+  }
+  $("pips").replaceChildren(...Array.from({ length: 10 }, () => make("span", "pip")));
+  function showBall(b) {
+    const score = `${b.score.runs}/${b.score.wickets}`;
+    $("score").textContent = score;
+    $("miniScore").textContent = score;
+    $("miniInfo").textContent = `${b.score.overs} ov · RR ${Number(b.score.runRate).toFixed(2)} · Innings ${b.innings}`;
+    $("miniWho").textContent = `${b.bowler} to ${b.batter}`;
+    [...$("pips").children].forEach((pip, i) => pip.classList.toggle("out", i < b.score.wickets));
+    $("overs").textContent = b.score.overs;
+    $("rr").textContent = Number(b.score.runRate).toFixed(2);
+    $("inn").textContent = b.innings;
+    $("who").textContent = `${b.bowler} to ${b.batter}`;
+    $("latest").textContent = b.commentary;
+    const last = recent[recent.length - 1];
+    if (last && (last.over !== b.over || last.innings !== b.innings)) recent = [];
+    recent.push(b);
+    $("chips").replaceChildren(...recent.map(chip));
+    const ended = b.state.wickets === 10 || b.state.legal === 120;
+    target = ended ? { innings: b.innings + 1, over: 0 } : { innings: b.innings, over: b.over + 1 };
+    $("next").textContent = `Predictions are open for over ${target.over + 1}`;
+    items.push({ seq: b.seq, over: `${b.over}.${b.ball}`, text: b.commentary, cls: b.wicket ? "out" : b.runs >= 4 ? "big" : "" });
+    items = items.slice(-60);
+    renderFeeds();
+    if (live && (b.wicket || b.runs >= 4)) toast(`${b.wicket ? "Wicket" : b.runs === 6 ? "Six" : "Four"} · ${b.bowler} to ${b.batter}`, b.wicket ? "wicket" : "");
+  }
   async function connect() {
     try {
       if (lastSeq === null) {
         const [match] = await (await fetch("/api/matches")).json();
         lastSeq = Math.max(0, match.lastSeq - 12);
       }
-    } catch {
-      $("status").textContent = "Cannot reach server. Retrying…";
-      return setTimeout(connect, 2000);
-    }
-    const scheme = location.protocol === "https:" ? "wss" : "ws";
-    const ws = new WebSocket(`${scheme}://${location.host}/ws?matchId=demo&since=${lastSeq}`);
-    ws.onopen = () => $("status").textContent = "Live";
-    ws.onclose = () => { $("status").textContent = "Offline. Reconnecting…"; setTimeout(connect, 2000); };
+    } catch { $("status").textContent = "Cannot reach server. Retrying…"; return setTimeout(connect, 2000); }
+    const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws?matchId=demo&since=${lastSeq}`);
+    ws.onopen = () => { $("status").textContent = "● Live"; $("status").classList.add("live"); live = false; setTimeout(() => live = true, 1500); };
+    ws.onclose = () => { $("status").textContent = "Reconnecting…"; $("status").classList.remove("live"); setTimeout(connect, 2000); };
     ws.onmessage = event => {
       const b = JSON.parse(event.data);
       if (b.type === "chat") return addChat(b);
       if (b.type === "commentary") {
-        const line = $("b" + b.ballSeq);
-        if (line) line.textContent = `${line.dataset.over}  ${b.text}`;
+        const it = items.find(x => x.seq === b.ballSeq);
+        if (it) { it.text = b.text; renderFeeds(); }
+        if (b.ballSeq === lastSeq) $("latest").textContent = b.text;
         return;
       }
       lastSeq = b.seq;
-      const ended = b.state.wickets === 10 || b.state.legal === 120;
-      target = ended ? { innings: b.innings + 1, over: 0 } : { innings: b.innings, over: b.over + 1 };
-      $("next").textContent = `Open for innings ${target.innings}, over ${target.over + 1}`;
-      $("score").textContent = `${b.score.runs}/${b.score.wickets}`;
-      $("info").textContent = `Innings ${b.innings}, overs ${b.score.overs}, run rate ${b.score.runRate}`;
-      const li = document.createElement("li");
-      li.textContent = `${b.over}.${b.ball}  ${b.commentary}`;
-      li.id = "b" + b.seq;
-      li.className = b.wicket ? "out" : (b.runs >= 4 ? "big" : "");
-      li.dataset.over = `${b.over}.${b.ball}`;
-      $("feed").prepend(li);
-      if ($("feed").children.length > 30) $("feed").lastChild.remove();
+      showBall(b);
     };
   }
-  $("auth").onsubmit = async event => {
-    event.preventDefault();
+
+  /* ---------- predict ---------- */
+  $("buckets").onclick = async event => {
+    const button = event.target.closest("button");
+    if (!button || !target) return;
     try {
-      const res = await fetch("/api/auth/" + event.submitter.value, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(new FormData(event.target)))
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        $("me").textContent = typeof data.detail === "string" ? data.detail : "Check the name, email and password";
-        return;
-      }
-      try { localStorage.setItem("token", data.token); } catch {}
-      $("me").textContent = `Logged in as ${data.user.name} (${data.user.role})`;
-    } catch { $("me").textContent = "Cannot reach server. Try again."; }
+      const { ok, data } = await post("matches/demo/predictions", { ...target, bucket: button.value });
+      $("result").className = ok ? "note" : "note error";
+      $("result").textContent = ok ? `Saved ${data.bucket} for over ${data.over + 1}` : message(data);
+      loadBoard();
+    } catch { $("result").className = "note error"; $("result").textContent = "Cannot reach server. Try again."; }
   };
-  connect();
-  let target = null;
   async function loadBoard() {
     try {
       const { leaderboard } = await (await fetch("/api/matches/demo/leaderboard")).json();
       if (!leaderboard.length) return;
-      $("board").replaceChildren(...leaderboard.map(row => {
-        const li = document.createElement("li");
-        li.textContent = `${row.name}: ${row.points} points`;
+      const build = (row, i) => {
+        const li = make("li"), pts = make("b", "", `${row.points} pts`);
+        li.append(make("span", "", `${["🥇", "🥈", "🥉"][i] || "#" + (i + 1)}  ${row.name}`), pts);
         return li;
-      }));
-    } catch { $("result").textContent = "Could not load the leaderboard"; }
+      };
+      $("board").replaceChildren(...leaderboard.map(build));
+      $("homeBoard").replaceChildren(...leaderboard.slice(0, 3).map(build));
+    } catch {}
   }
-  $("buckets").onclick = async event => {
-    if (!event.target.value || !target) return;
-    let token = null;
-    try { token = localStorage.getItem("token"); } catch {}
-    try {
-      const res = await fetch("/api/matches/demo/predictions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ ...target, bucket: event.target.value })
-      });
-      const data = await res.json();
-      $("result").textContent = res.ok ? `Saved ${data.bucket} for over ${data.over + 1}` : data.detail;
-      loadBoard();
-    } catch { $("result").textContent = "Cannot reach server. Try again."; }
+
+  /* ---------- commentary filters ---------- */
+  $("filters").onclick = event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    $("filters").querySelectorAll("button").forEach(b => b.classList.toggle("on", b === button));
+    $("feed").classList.remove("only-out", "only-big");
+    if (button.dataset.f) $("feed").classList.add(button.dataset.f);
   };
-  loadBoard();
-  setInterval(loadBoard, 10000);
+
+  /* ---------- chat ---------- */
   function addChat(m) {
-    const li = document.createElement("li");
-    li.textContent = `${m.name}: ${m.text}`;
+    const li = make("li"), body = make("span");
+    body.append(make("b", "", m.name + ": "), document.createTextNode(m.text));
+    li.append(make("span", "av", (m.name || "?")[0].toUpperCase()), body);
     $("chat").append(li);
-    if ($("chat").children.length > 20) $("chat").firstChild.remove();
+    if ($("chat").children.length > 50) $("chat").firstChild.remove();
+    $("chat").scrollTop = $("chat").scrollHeight;
   }
-  async function post(path, body) {
-    let token = null;
-    try { token = localStorage.getItem("token"); } catch {}
-    const res = await fetch("/api/matches/demo/" + path, {
-      method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify(body)
-    });
-    return { ok: res.ok, data: await res.json() };
-  }
-  $("ask").onsubmit = async event => {
-    event.preventDefault();
-    $("answer").textContent = "Thinking…";
-    try {
-      const { data } = await post("ask", Object.fromEntries(new FormData(event.target)));
-      $("answer").textContent = data.answer || "Could not answer";
-    } catch { $("answer").textContent = "Cannot reach server"; }
-  };
   $("say").onsubmit = async event => {
     event.preventDefault();
     try {
-      const { ok, data } = await post("chat", Object.fromEntries(new FormData(event.target)));
-      $("chatError").textContent = ok ? "" : data.detail;
+      const { ok, data } = await post("matches/demo/chat", Object.fromEntries(new FormData(event.target)));
+      $("chatError").textContent = ok ? "" : message(data);
       if (ok) event.target.reset();
-    } catch { $("chatError").textContent = "Cannot reach server"; }
+    } catch { $("chatError").textContent = "Cannot reach server. Try again."; }
   };
+
+  /* ---------- ask ai ---------- */
+  function bubble(text, who) {
+    const el = make("div", "bub " + who, text);
+    $("convo").append(el);
+    $("convo").scrollTop = $("convo").scrollHeight;
+    return el;
+  }
+  $("ask").onsubmit = async event => {
+    event.preventDefault();
+    const question = new FormData(event.target).get("question");
+    bubble(question, "me");
+    const reply = bubble("Thinking…", "ai");
+    event.target.reset();
+    try {
+      const { data } = await post("matches/demo/ask", { question });
+      reply.textContent = data.answer || "I could not answer that.";
+    } catch { reply.textContent = "Cannot reach server. Try again."; }
+  };
+  document.querySelector(".ideas").onclick = event => {
+    const q = event.target.dataset.q;
+    if (q) { $("ask").question.value = q; $("ask").requestSubmit(); }
+  };
+
+  route();
+  loadBoard();
+  setInterval(loadBoard, 10000);
   fetch("/api/matches/demo/chat").then(r => r.json()).then(d => d.messages.forEach(addChat)).catch(() => {});
+  connect();
 </script>
 </html>
