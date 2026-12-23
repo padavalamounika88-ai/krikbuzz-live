@@ -75,21 +75,39 @@ def match_facts():
     if not balls:
         return None
     last = balls[-1]
-    batters, bowlers = {}, {}
+    batters, bowlers, worm = {}, {}, {}
+    split = {"fours": 0, "sixes": 0, "dots": 0, "balls": 0, "extras": 0}
     for b in balls:
         if b["innings"] != last["innings"]:
             continue
-        bat = batters.setdefault(b["batter"], {"runs": 0, "balls": 0, "fours": 0, "sixes": 0})
-        bowl = bowlers.setdefault(b["bowler"], {"wickets": 0, "runs_conceded": 0})
+        bat = batters.setdefault(b["batter"], {"runs": 0, "balls": 0, "fours": 0, "sixes": 0, "out": False})
+        bowl = bowlers.setdefault(b["bowler"], {"wickets": 0, "runs_conceded": 0, "balls": 0})
         bat["runs"] += b["runs"]
         bat["balls"] += 0 if b["extras"] else 1
         bat["fours"] += b["runs"] == 4
         bat["sixes"] += b["runs"] == 6
+        bat["out"] = bat["out"] or bool(b["wicket"])
+        bowl["balls"] += 0 if b["extras"] else 1
+        worm[b["over"]] = b["score"]["runs"]
+        split["fours"] += b["runs"] == 4
+        split["sixes"] += b["runs"] == 6
+        split["extras"] += b["extras"]
+        if not b["extras"]:
+            split["balls"] += 1
+            split["dots"] += b["runs"] == 0
         bowl["wickets"] += b["wicket"]
         bowl["runs_conceded"] += b["runs"] + b["extras"]
     top = max(batters, key=lambda name: batters[name]["runs"])
     return {"innings": last["innings"], "score": last["score"], "top_scorer": {"name": top, **batters[top]},
-            "batters": batters, "bowlers": bowlers}
+            "batters": batters, "bowlers": bowlers,
+            "worm": [[over + 1, runs] for over, runs in sorted(worm.items())], "breakdown": split}
+
+@router.get("/{match_id}/scorecard")
+def scorecard(match_id: str):
+    facts = match_facts() if match_id == "demo" else None
+    if not facts:
+        raise HTTPException(404, "No match data yet")
+    return facts
 
 @router.post("/{match_id}/ask")
 def ask(match_id: str, body: Question):

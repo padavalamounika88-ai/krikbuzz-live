@@ -2,134 +2,137 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1324">
-<title>Krikbuzz Live · Real-time cricket</title>
+<meta name="theme-color" content="#0c5a3f">
+<title>Krikbuzz · Live cricket</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏏</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --bg: #0b1324; --surface: #111b31; --surface2: #16233f; --edge: #223253; --ink: #e8eefc; --muted: #8a9bbd; --accent: #10b981; --accent2: #059669; --red: #ef4444; }
+  :root { --g: #0c5a3f; --g2: #13805a; --dark: #0a1f17; --ink: #17211c; --mut: #66756d; --bg: #f3f5f4; --line: #e1e7e3; --red: #d93025; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Inter, "Segoe UI", system-ui, sans-serif; line-height: 1.5; }
-  a { color: inherit; }
-  h1, h2, h3, .num { font-family: Oswald, Inter, sans-serif; font-weight: 500; letter-spacing: .5px; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Inter, "Segoe UI", system-ui, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; } h1, h2, h3, p { margin: 0; }
+  .num { font-family: Oswald, Inter, sans-serif; font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 16px; }
   /* navigation */
-  nav { position: sticky; top: 0; z-index: 10; background: #0b1324ee; backdrop-filter: blur(12px); border-bottom: 1px solid var(--edge); }
-  nav .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding-top: 10px; padding-bottom: 10px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-family: Oswald, sans-serif; font-size: 1.3rem; text-decoration: none; text-transform: uppercase; letter-spacing: 1px; }
-  .logo { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
-  .links { display: flex; gap: 2px; order: 3; width: 100%; overflow-x: auto; }
-  .links a { padding: 8px 14px; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 500; font-size: .93rem; white-space: nowrap; }
-  .links a:hover { color: var(--ink); background: var(--surface); }
-  .links a.on { color: white; background: var(--surface2); box-shadow: inset 0 -2px var(--accent); }
-  .grow { flex: 1; }
-  @media (min-width: 820px) { .links { order: 0; width: auto; } }
-  .pill { padding: 4px 12px; border-radius: 99px; border: 1px solid var(--edge); font-size: .78rem; color: var(--muted); }
-  .pill.live { color: #6ee7b7; border-color: #10b98166; background: #10b9811a; }
-  #userBox { display: flex; align-items: center; gap: 10px; font-size: .88rem; color: var(--muted); }
-  button { padding: 11px 20px; border: 0; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; font: inherit; font-weight: 600; cursor: pointer; transition: transform .12s, filter .2s; }
-  button:hover { filter: brightness(1.1); } button:active { transform: scale(.97); }
-  button.ghost { background: transparent; border: 1px solid var(--edge); color: var(--ink); padding: 6px 14px; }
-  button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid #6ee7b7; outline-offset: 2px; }
-  /* score strip */
-  #mini { background: #0e1830; border-bottom: 1px solid var(--edge); font-size: .88rem; }
-  #mini .wrap { display: flex; flex-wrap: wrap; gap: 4px 18px; padding-top: 8px; padding-bottom: 8px; color: var(--muted); }
-  #mini b { color: var(--ink); font-family: Oswald, sans-serif; font-size: 1.05rem; font-weight: 500; }
-  /* shared */
-  .view { padding: 26px 0 50px; animation: fade .35s; }
-  @keyframes fade { from { opacity: 0; transform: translateY(8px); } }
-  .title { margin: 0 0 4px; font-size: 1.9rem; } .sub { margin: 0 0 22px; color: var(--muted); }
-  .card { background: var(--surface); border: 1px solid var(--edge); border-radius: 16px; padding: 20px; box-shadow: 0 6px 22px #0005; min-width: 0; }
-  .card h3 { margin: 0 0 14px; font-size: 1.05rem; color: #cbd8f2; text-transform: uppercase; letter-spacing: 1.2px; }
-  .grid2 { display: grid; gap: 16px; } @media (min-width: 860px) { .grid2 { grid-template-columns: 1.4fr 1fr; } }
+  header.top { position: sticky; top: 0; z-index: 10; background: var(--g); color: white; }
+  header.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; }
+  .brand { display: flex; align-items: center; gap: 9px; padding: 11px 0; font-family: Oswald, sans-serif; font-size: 1.5rem; font-weight: 600; text-decoration: none; letter-spacing: .5px; }
+  .brand i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: white; font-style: normal; font-size: 1.1rem; }
+  .tabs { display: flex; order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .tabs a { padding: 10px 15px; color: #cfe6da; text-decoration: none; font-weight: 600; font-size: .92rem; white-space: nowrap; border-bottom: 3px solid transparent; }
+  .tabs a:hover { color: white; background: #ffffff14; } .tabs a.on { color: white; border-bottom-color: white; }
+  @media (min-width: 960px) { .tabs { order: 0; width: auto; } .tabs a { padding: 18px 15px; } }
+  .grow { flex: 1; } .pill { padding: 4px 12px; border-radius: 99px; background: #ffffff24; font-size: .78rem; font-weight: 600; } .pill.live { background: white; color: var(--g); }
+  #userBox { display: flex; align-items: center; gap: 10px; font-size: .88rem; }
+  button { padding: 11px 22px; border: 0; border-radius: 8px; background: var(--g); color: white; font: inherit; font-weight: 600; cursor: pointer; transition: background .15s, transform .1s; } button:hover { background: var(--g2); } button:active { transform: scale(.98); }
+  button.ghost { background: transparent; border: 1px solid #ffffff88; padding: 6px 14px; } button.ghost:hover { background: #ffffff22; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #86e0b6; outline-offset: 2px; }
+  #matchbar { background: var(--dark); color: #cfe0d7; font-size: .85rem; } #matchbar .wrap { display: flex; align-items: center; gap: 16px; padding-top: 9px; padding-bottom: 9px; overflow-x: auto; white-space: nowrap; }
+  #matchbar b { font-size: 1.05rem; color: white; } #matchbar a { text-decoration: none; padding: 3px 12px; border-radius: 99px; background: #ffffff14; } #matchbar a span { color: #6ee7b7; font-weight: 700; }
+  /* match header */
+  #mh { background: var(--dark); color: white; } .mhtop { padding-top: 16px; font-size: .85rem; color: #9db5a9; } .liveflag { color: #ff6b5f; font-weight: 700; letter-spacing: 1px; margin-right: 8px; }
+  .mhmain { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 30px; padding: 18px 0; }
+  .mhteam { display: flex; align-items: center; gap: 14px; } .mhteam small { display: block; color: #9db5a9; font-weight: 600; } .mhteam b { font-size: 2.2rem; line-height: 1; margin-right: 8px; } .mhteam span.o { color: #9db5a9; }
+  .mhmid { text-align: center; } .mhmid small { display: block; color: #9db5a9; font-size: .72rem; letter-spacing: 1px; } .lb { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto 2px; border-radius: 50%; background: #ffffff1c; font-family: Oswald, sans-serif; font-size: 1.6rem; }
+  .lb.f { background: var(--g2); } .lb.s { background: #1aa56f; } .lb.w { background: var(--red); } .lb.e { background: #3562c4; }
+  .mhright { text-align: right; color: #b8cbc1; font-size: .9rem; } .mhright b { color: white; } .mhright span { display: block; }
+  #sub { display: flex; gap: 4px; border-top: 1px solid #ffffff1a; } #sub a { padding: 12px 16px; color: #9db5a9; text-decoration: none; font-weight: 600; border-bottom: 3px solid transparent; } #sub a.on { color: white; border-bottom-color: var(--g2); }
+  .crest { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #15a06f, #0c5a3f); color: white; font-weight: 800; font-size: .85rem; box-shadow: 0 2px 8px #0005; } .crest.alt { background: linear-gradient(135deg, #3b5bb0, #243b6b); } .crest.sm { width: 28px; height: 28px; font-size: .62rem; }
+  /* layout */
+  .view { padding: 22px 0 50px; animation: fade .3s; } @keyframes fade { from { opacity: 0; } }
+  .pagehead { margin-bottom: 16px; } .pagehead h1 { font-size: 1.7rem; font-weight: 800; } .pagehead p { color: var(--mut); }
+  .cols { display: grid; gap: 22px; } @media (min-width: 960px) { .cols { grid-template-columns: 1fr 340px; } .cols3 { grid-template-columns: 1fr 1.3fr 1fr; } .cols.even { grid-template-columns: 1fr 1fr; } }
+  .box { background: white; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px #0002; min-width: 0; margin-bottom: 18px; } .box:last-child { margin-bottom: 0; }
+  .box h2 { margin-bottom: 12px; font-size: 1.05rem; font-weight: 700; } .sec { margin-bottom: 12px; font-size: 1.05rem; font-weight: 700; }
   ul, ol { margin: 0; padding: 0; list-style: none; }
-  .list li { padding: 11px 4px; border-bottom: 1px solid var(--edge); display: flex; gap: 12px; overflow-wrap: anywhere; }
-  .list li:last-child { border-bottom: 0; }
-  .ov { flex: none; min-width: 46px; font-family: Oswald, sans-serif; color: var(--muted); }
-  .list li.big { box-shadow: inset 3px 0 var(--accent); background: #10b9810f; padding-left: 10px; }
-  .list li.out { box-shadow: inset 3px 0 var(--red); background: #ef44440f; padding-left: 10px; }
-  .note { margin: 12px 0 0; min-height: 1.3em; color: var(--muted); } .note.error { color: #fca5a5; }
-  input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--edge); background: var(--bg); color: var(--ink); font: inherit; }
-  input::placeholder { color: #5f7194; }
-  form { display: flex; gap: 10px; } .stack { flex-direction: column; }
-  /* login */
-  #v-login { padding: 0; min-height: 100vh; display: grid; }
-  @media (min-width: 860px) { #v-login { grid-template-columns: 1.1fr 1fr; } }
-  .brandpane { padding: 48px 36px; display: flex; flex-direction: column; justify-content: center; background: radial-gradient(circle at 20% 10%, #0f5f45, transparent 60%), linear-gradient(160deg, #0d3b2e, #0b1324); }
-  .brandpane h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); margin: 18px 0 10px; line-height: 1.1; }
-  .brandpane ul { margin-top: 18px; color: #c5d6ee; } .brandpane li { padding: 6px 0; }
-  .formpane { display: grid; place-items: center; padding: 28px 16px; }
-  .formpane .card { width: 100%; max-width: 410px; padding: 28px; }
-  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 18px; border-radius: 12px; background: var(--bg); }
-  .tabs button { background: transparent; color: var(--muted); padding: 9px; } .tabs button.on { background: var(--surface2); color: white; box-shadow: none; }
-  .formpane label { display: block; margin: 0 0 6px; font-size: .85rem; color: var(--muted); } .formpane .field { margin-bottom: 14px; }
-  .guest { display: block; margin-top: 16px; text-align: center; color: var(--muted); font-size: .9rem; }
-  /* home scoreboard */
-  .hero { padding: 26px 20px; text-align: center; background: repeating-linear-gradient(90deg, #ffffff06 0 60px, transparent 60px 120px), linear-gradient(135deg, #0f4b39, #0e2240 75%); }
-  .eyebrow { margin: 0; font-size: .75rem; letter-spacing: 3px; color: #6ee7b7; font-weight: 600; }
-  #score { margin: 4px 0; font-family: Oswald, sans-serif; font-size: clamp(4.5rem, 16vw, 7.5rem); line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
-  #pips { display: flex; justify-content: center; gap: 5px; margin-bottom: 14px; }
-  .pip { width: 22px; height: 5px; border-radius: 3px; background: #ffffff2e; } .pip.out { background: var(--red); }
-  .stats { display: inline-flex; gap: 30px; padding: 10px 26px; border-radius: 12px; background: #0b132466; border: 1px solid #ffffff1a; }
-  .stats small { display: block; color: var(--muted); font-size: .68rem; letter-spacing: 2px; text-transform: uppercase; }
-  .stats b { font-family: Oswald, sans-serif; font-size: 1.45rem; font-weight: 500; }
-  #who { margin: 14px 0 6px; color: #b4c6e6; }
-  .thisover { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; } .thisover span { font-size: .7rem; letter-spacing: 2px; color: var(--muted); }
-  #chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; min-height: 38px; }
-  .chip { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: #ffffff14; border: 1px solid #ffffff26; font-weight: 600; animation: drop .3s; }
-  @keyframes drop { from { transform: translateY(-10px); opacity: 0; } }
-  .chip.four { background: #10b98133; border-color: var(--accent); } .chip.six { background: var(--accent); border-color: var(--accent); }
-  .chip.wicket { background: var(--red); border-color: var(--red); } .chip.wide { background: #3b82f633; border-color: #3b82f6; font-size: .78rem; }
-  #latest { margin: 14px 0 0; min-height: 1.4em; color: #cfe0f7; font-style: italic; }
-  .tiles { display: grid; gap: 12px; margin-top: 16px; grid-template-columns: repeat(2, 1fr); } @media (min-width: 700px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
-  .tile { display: block; padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--edge); text-decoration: none; transition: border-color .2s, transform .2s; }
-  .tile:hover { border-color: var(--accent); transform: translateY(-2px); } .tile b { display: block; font-size: 1.05rem; } .tile span { color: var(--muted); font-size: .85rem; }
+  .note { margin-top: 10px; min-height: 1.3em; color: var(--mut); font-size: .9rem; } .note.error { color: var(--red); } .more { display: inline-block; margin-top: 8px; color: var(--g2); font-weight: 600; font-size: .9rem; text-decoration: none; }
+  input { width: 100%; padding: 12px 14px; border-radius: 8px; border: 1px solid #c5d3cb; background: white; color: var(--ink); font: inherit; } input:focus { border-color: var(--g2); }
+  form { display: flex; gap: 10px; } .stackf { flex-direction: column; }
+  /* ball badges and commentary */
+  .bb { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 6px; background: #eef1ef; font-weight: 700; font-size: .8rem; color: #4a5a52; }
+  .bb.f { background: #d7f0e2; color: var(--g); } .bb.s { background: var(--g); color: white; } .bb.w { background: var(--red); color: white; } .bb.e { background: #e1eafb; color: #2c58b8; } .bb.d { color: #98a69e; }
+  .comm li { display: flex; gap: 14px; align-items: flex-start; padding: 13px 4px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; } .comm li:last-child { border: 0; }
+  .comm .ov { flex: none; min-width: 40px; font-weight: 700; } .comm .tx { flex: 1; } .comm li.k-w { background: #fdf0ef; } .comm li.k-s, .comm li.k-f { background: #f0f9f4; }
+  #feed.only-w li:not(.k-w), #feed.only-b li:not(.k-f):not(.k-s) { display: none; }
+  .filters { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; } .filters button { background: white; color: var(--mut); border: 1px solid var(--line); padding: 6px 16px; border-radius: 6px; font-size: .88rem; } .filters button.on { background: #e3f1ea; color: var(--g); border-color: #b9d7c8; }
+  .strip { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 0; } .strip small { color: var(--mut); font-weight: 600; margin-right: 4px; } .strip em { font-style: normal; font-weight: 700; margin-left: 4px; } .strip .sep { width: 1px; height: 22px; background: var(--line); margin: 0 8px; }
+  /* players */
+  .players { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .pl { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; background: #f6f8f7; } .pl .av { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #dbe8e1; font-weight: 800; color: var(--g); }
+  .pl small { display: block; color: var(--mut); } .pl b { font-size: 1.1rem; } .pl.bowl .av { background: #dde5f6; color: #2c4d9a; }
+  .tablewrap { overflow-x: auto; } table { width: 100%; border-collapse: collapse; font-size: .92rem; } th { text-align: left; padding: 9px 8px; font-size: .72rem; letter-spacing: .8px; text-transform: uppercase; color: var(--mut); background: #f6f8f7; } td { padding: 11px 8px; border-bottom: 1px solid var(--line); }
+  th.n, td.n { text-align: right; font-variant-numeric: tabular-nums; } td small { display: block; color: var(--mut); font-size: .78rem; } td.hot { font-weight: 700; } table + table { margin-top: 14px; }
+  .total { margin-top: 12px; font-weight: 700; text-align: right; }
+  .stat { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); } .stat:last-child { border: 0; } .stat b { font-family: Oswald, sans-serif; font-weight: 500; font-size: 1.1rem; }
+  #worm { width: 100%; height: auto; } #worm text { font-size: 9px; fill: var(--mut); }
+  /* home */
+  .featured { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin-bottom: 22px; }
+  .fcard { display: block; padding: 14px 16px; border-radius: 10px; background: white; text-decoration: none; box-shadow: 0 1px 2px #0002; transition: box-shadow .2s, transform .2s; } a.fcard:hover { box-shadow: 0 6px 18px #0002; transform: translateY(-2px); }
+  .fcard .ftop { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: .75rem; font-weight: 700; } .tag { padding: 2px 9px; border-radius: 99px; background: #e3f1ea; color: var(--g); } .st { color: var(--red); }
+  .frow { display: flex; align-items: center; gap: 10px; padding: 5px 0; } .frow b { flex: 1; } .frow .fs { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--mut); } .frow .fs.on { color: var(--ink); }
+  .fcard p { margin-top: 8px; color: var(--g2); font-weight: 600; font-size: .85rem; } .fcard.empty { border: 2px dashed #cdd8d2; box-shadow: none; background: transparent; color: var(--mut); }
+  .hl li { padding: 11px 0; border-bottom: 1px solid var(--line); } .hl li:last-child { border: 0; } .hl b { display: block; font-size: .72rem; letter-spacing: 1px; color: var(--red); } .hl li.good b { color: var(--g2); }
+  .board li, .mini li { display: flex; justify-content: space-between; padding: 10px 2px; border-bottom: 1px solid var(--line); } .board li:last-child, .mini li:last-child { border: 0; } .board b { color: var(--g); font-family: Oswald, sans-serif; font-weight: 500; font-size: 1.05rem; }
+  .mini li { display: block; font-size: .9rem; }
   /* predict */
-  #buckets { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); }
-  #buckets button { display: flex; flex-direction: column; gap: 2px; padding: 22px 8px; background: var(--surface2); border: 1px solid var(--edge); } #buckets button:hover { border-color: var(--accent); }
-  #buckets .num { font-size: 1.9rem; } #buckets small { color: var(--muted); font-weight: 400; }
-  .board li, .top li { display: flex; justify-content: space-between; padding: 11px 4px; border-bottom: 1px solid var(--edge); } .board li:last-child, .top li:last-child { border: 0; }
-  .board b, .top b { color: #6ee7b7; font-family: Oswald, sans-serif; font-weight: 500; }
-  /* commentary filters */
-  .filters { display: flex; gap: 8px; margin-bottom: 14px; } .filters button { background: transparent; border: 1px solid var(--edge); color: var(--muted); padding: 7px 16px; } .filters button.on { background: var(--surface2); color: white; border-color: var(--accent); }
-  #feed.only-out li:not(.out), #feed.only-big li:not(.big) { display: none; }
-  /* chat and ask */
-  #chat, #convo { height: 46vh; min-height: 260px; overflow-y: auto; margin-bottom: 14px; }
-  #chat li { display: flex; gap: 10px; padding: 8px 2px; } .av { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--surface2); border: 1px solid var(--edge); font-weight: 600; font-size: .85rem; }
-  .bub { max-width: 82%; width: fit-content; margin: 8px 0; padding: 10px 14px; border-radius: 14px; background: var(--surface2); } .bub.me { margin-left: auto; background: var(--accent2); }
-  .ideas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; } .ideas button { background: transparent; border: 1px solid var(--edge); color: #b4c6e6; padding: 7px 14px; font-weight: 500; }
-  /* subtle notification */
-  #toast { position: fixed; left: 16px; bottom: 16px; padding: 10px 16px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--edge); border-left: 3px solid var(--accent); font-size: .9rem; box-shadow: 0 8px 24px #0008; transform: translateX(-130%); transition: transform .3s; z-index: 20; }
-  #toast.show { transform: none; } #toast.wicket { border-left-color: var(--red); }
-  footer { text-align: center; padding: 10px 16px 30px; color: #5f7194; font-size: .82rem; }
+  #buckets { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); } #buckets button { display: flex; flex-direction: column; align-items: center; padding: 26px 6px; background: white; color: var(--ink); border: 2px solid var(--line); border-radius: 12px; }
+  #buckets button:hover { border-color: var(--g2); background: #f3faf6; } #buckets .num { font-size: 2.1rem; color: var(--g); } #buckets small { color: var(--mut); font-weight: 500; }
+  /* chat */
+  #chat { height: 52vh; min-height: 280px; overflow-y: auto; margin-bottom: 12px; padding: 8px; background: #f8faf9; border-radius: 10px; }
+  #chat li { display: flex; gap: 10px; padding: 7px 4px; } #chat li.mine { flex-direction: row-reverse; } .av2 { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--g); color: white; font-weight: 700; font-size: .85rem; }
+  #chat .b { max-width: 78%; padding: 8px 13px; border-radius: 14px; background: white; box-shadow: 0 1px 2px #0002; } #chat .mine .b { background: var(--g); color: white; } #chat .b b { display: block; font-size: .78rem; opacity: .75; }
+  /* ask ai */
+  .askapp { display: grid; background: white; border-radius: 12px; box-shadow: 0 1px 2px #0002; min-height: 66vh; overflow: hidden; } @media (min-width: 860px) { .askapp { grid-template-columns: 250px 1fr; } }
+  .asidebar { display: none; padding: 14px; background: #f7f9f8; border-right: 1px solid var(--line); } @media (min-width: 860px) { .asidebar { display: block; } }
+  .asidebar button.new { width: 100%; text-align: left; background: #e3f1ea; color: var(--g); margin-bottom: 14px; } .asidebar h3 { font-size: .72rem; letter-spacing: 1px; color: var(--mut); margin: 0 0 6px 4px; text-transform: uppercase; }
+  .asidebar li button { width: 100%; padding: 8px 10px; text-align: left; background: transparent; color: var(--ink); font-weight: 500; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .asidebar li button:hover { background: #e9efec; }
+  .chatmain { display: flex; flex-direction: column; padding: 18px; min-width: 0; } .chatmain.empty { justify-content: center; }
+  #convo { flex: 1; overflow-y: auto; max-height: 52vh; } .chatmain.empty #convo, .chatmain:not(.empty) #welcome, .chatmain:not(.empty) .ideas { display: none; }
+  #welcome { text-align: center; margin-bottom: 22px; } #welcome h2 { font-size: 1.9rem; font-weight: 700; } #welcome p { color: var(--mut); }
+  .bub { width: fit-content; max-width: 85%; margin: 8px 0; padding: 10px 15px; border-radius: 16px; background: #eef2f0; } .bub.me { margin-left: auto; background: var(--g); color: white; }
+  .composer { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 18px; border: 1px solid #c5d3cb; border-radius: 28px; background: white; box-shadow: 0 2px 8px #0001; } .composer input { border: 0; padding: 8px 0; } .composer input:focus { outline: 0; } .composer button { width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+  .ideas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; } .ideas button { background: #f3f6f4; color: var(--ink); border: 1px solid var(--line); padding: 8px 16px; border-radius: 99px; font-weight: 500; font-size: .9rem; } .ideas button:hover { background: #e3f1ea; }
+  /* login */
+  #v-login { min-height: 100vh; padding: 0; display: grid; } @media (min-width: 900px) { #v-login { grid-template-columns: 1.15fr 1fr; } }
+  .hero { padding: 48px 32px; color: white; display: flex; flex-direction: column; justify-content: center; background: radial-gradient(circle at 15% 10%, #1aa56f55, transparent 55%), linear-gradient(155deg, #0c5a3f, #072b1d); }
+  .hero h1 { font-size: clamp(2.3rem, 6vw, 3.6rem); line-height: 1.08; margin: 16px 0 12px; font-weight: 800; } .hero p { max-width: 440px; color: #cbe8da; } .hero li { padding: 7px 0; color: #e3f4eb; }
+  .formpane { display: grid; place-items: center; padding: 30px 16px; background: white; } .formpane .formbox { width: 100%; max-width: 380px; } .formpane h2 { font-size: 1.6rem; font-weight: 800; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 18px 0; border-radius: 10px; background: var(--bg); } .seg button { background: transparent; color: var(--mut); padding: 9px; } .seg button.on { background: white; color: var(--g); box-shadow: 0 1px 4px #0002; }
+  .field { margin-bottom: 14px; } .field label { display: block; margin-bottom: 5px; font-size: .85rem; font-weight: 600; } .formpane form button { padding: 13px; }
+  .guest { display: block; margin-top: 18px; text-align: center; color: var(--g); font-weight: 600; font-size: .92rem; }
+  #toast { position: fixed; left: 16px; bottom: 16px; padding: 11px 16px; border-radius: 8px; background: white; border-left: 4px solid var(--g2); box-shadow: 0 8px 24px #0003; font-size: .9rem; font-weight: 600; transform: translateX(-130%); transition: transform .3s; z-index: 20; } #toast.show { transform: none; } #toast.wicket { border-left-color: var(--red); }
+  footer { text-align: center; padding: 10px 16px 30px; color: var(--mut); font-size: .82rem; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 
-<nav id="nav" hidden>
-  <div class="wrap">
-    <a class="brand" href="#/home"><span class="logo">🏏</span>Krikbuzz</a>
-    <span class="links" id="links">
-      <a href="#/home" data-page="home">Live</a><a href="#/predict" data-page="predict">Predict</a><a href="#/commentary" data-page="commentary">Commentary</a><a href="#/chat" data-page="chat">Chat</a><a href="#/ask" data-page="ask">Ask AI</a>
-    </span>
-    <span class="grow"></span>
-    <span id="status" class="pill" role="status">Connecting…</span>
-    <div id="userBox"><span id="userName"></span><button id="logout" class="ghost">Log out</button></div>
+<header class="top" id="nav" hidden><div class="wrap">
+  <a class="brand" href="#/home"><i>🏏</i>Krikbuzz</a>
+  <nav class="tabs" id="links" aria-label="Main">
+    <a href="#/home" data-page="home">Home</a><a href="#/live" data-page="live">Live</a><a href="#/scorecard" data-page="scorecard">Scorecard</a><a href="#/commentary" data-page="commentary">Commentary</a><a href="#/predict" data-page="predict">Predict</a><a href="#/chat" data-page="chat">Chat</a><a href="#/ask" data-page="ask">Ask AI</a>
+  </nav>
+  <span class="grow"></span><span id="status" class="pill" role="status">Connecting…</span>
+  <div id="userBox"><span id="userName"></span><button id="logout" class="ghost">Log out</button></div>
+</div></header>
+<div id="matchbar" hidden><div class="wrap"><b>Matches</b><a href="#/live" id="mbChip">DX vs SX <span>· Live</span></a><span>Demo T20 · simulated data</span></div></div>
+<div id="mh" hidden><div class="wrap">
+  <p class="mhtop"><span class="liveflag">● LIVE</span>Demo T20 · Simulated match · Innings <span id="mhInn">–</span></p>
+  <div class="mhmain">
+    <div class="mhteam"><span class="crest" id="mhCrest">DX</span><div><small id="mhName">Demo XI</small><b class="num" id="mhScore">—</b><span class="o" id="mhOvers"></span></div></div>
+    <div class="mhmid"><span class="lb" id="lastBall">–</span><small>LAST BALL</small></div>
+    <div class="mhright"><span>CRR: <b id="mhRR">0.00</b></span><span id="mhProj">Projected: –</span><span id="mhBowl"></span></div>
   </div>
-</nav>
-<div id="mini" hidden><div class="wrap"><span>● LIVE</span><b id="miniScore">—</b><span id="miniInfo"></span><span id="miniWho"></span></div></div>
+  <nav id="sub" aria-label="Match"><a href="#/live" data-page="live">Live</a><a href="#/scorecard" data-page="scorecard">Scorecard</a><a href="#/commentary" data-page="commentary">Commentary</a></nav>
+</div></div>
 
 <section id="v-login" class="view" hidden>
-  <div class="brandpane">
-    <span class="logo" style="width:46px;height:46px;font-size:1.5rem">🏏</span>
-    <h1>Every ball.<br>Every second.</h1>
-    <p style="color:#c5d6ee;max-width:420px">Follow the match live, predict each over, chat with fans and ask the AI anything about the game.</p>
-    <ul><li>⚡ Live score in under a second</li><li>🎯 Predict overs and climb the leaderboard</li><li>🤖 Ask the match, get grounded answers</li></ul>
-  </div>
-  <div class="formpane"><div class="card">
-    <div class="tabs" role="tablist"><button id="tabLogin" class="on" role="tab">Log in</button><button id="tabSignup" role="tab">Sign up</button></div>
-    <form id="auth" class="stack">
+  <div class="hero"><span style="font-size:2.2rem">🏏</span><h1>Every ball.<br>Every second.</h1><p>Live scores, scorecards, ball-by-ball commentary, over predictions and an AI that knows the match.</p>
+    <ul><li>⚡ Live updates in under a second</li><li>📋 Full scorecard and worm chart</li><li>🎯 Predict overs and top the leaderboard</li></ul></div>
+  <div class="formpane"><div class="formbox">
+    <h2>Welcome</h2><p style="color:var(--mut)">Log in to predict, chat and ask AI.</p>
+    <div class="seg" role="tablist"><button id="tabLogin" class="on" role="tab">Log in</button><button id="tabSignup" role="tab">Sign up</button></div>
+    <form id="auth" class="stackf">
       <div class="field" id="nameField" hidden><label for="fName">Name</label><input id="fName" name="name" placeholder="Your name"></div>
       <div class="field"><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" placeholder="you@example.com" required></div>
       <div class="field"><label for="fPass">Password</label><input id="fPass" name="password" type="password" minlength="6" placeholder="At least 6 characters" required></div>
@@ -141,67 +144,84 @@
 </section>
 
 <section id="v-home" class="view" hidden><div class="wrap">
-  <div class="card hero">
-    <p class="eyebrow">LIVE · DEMO XI · T20</p>
-    <p id="score" aria-live="polite">—</p>
-    <div id="pips" aria-label="Wickets fallen"></div>
-    <div class="stats"><div><small>Overs</small><b id="overs">0.0</b></div><div><small>Run rate</small><b id="rr">0.00</b></div><div><small>Innings</small><b id="inn">–</b></div></div>
-    <p id="who"></p>
-    <div class="thisover"><span>THIS OVER</span><div id="chips" aria-label="Balls this over"></div></div>
-    <p id="latest"></p>
+  <h2 class="sec">Featured matches</h2>
+  <div class="featured">
+    <a class="fcard" href="#/live"><div class="ftop"><span class="tag">T20</span><span class="st">● LIVE</span></div>
+      <div class="frow"><span class="crest sm" id="fcA">DX</span><b>Demo XI</b><span class="fs" id="fA">–</span></div>
+      <div class="frow"><span class="crest sm alt" id="fcB">SX</span><b>Sim XI</b><span class="fs" id="fB">–</span></div>
+      <p id="fStatus">Waiting for the first ball…</p></a>
+    <div class="fcard empty"><div class="ftop"><span class="tag">Upcoming &amp; results</span></div><p style="color:var(--mut);font-weight:500;margin:0">Only one simulated match is running. Fixtures and results will appear here once more matches are added.</p></div>
   </div>
-  <div class="tiles">
-    <a class="tile" href="#/predict"><b>🎯 Predict</b><span>Guess the next over</span></a>
-    <a class="tile" href="#/commentary"><b>📝 Commentary</b><span>Ball by ball</span></a>
-    <a class="tile" href="#/chat"><b>💬 Fan chat</b><span>Talk with fans</span></a>
-    <a class="tile" href="#/ask"><b>🤖 Ask AI</b><span>Stats in seconds</span></a>
-  </div>
-  <div class="grid2" style="margin-top:16px">
-    <div class="card"><h3>Latest commentary</h3><ul id="homeFeed" class="list"></ul></div>
-    <div class="card"><h3>Top predictors</h3><ol id="homeBoard" class="top"><li>No predictions yet</li></ol></div>
+  <div class="cols cols3">
+    <div class="box"><h2>Match highlights</h2><ul id="highlights" class="hl"><li>Waiting for action…</li></ul></div>
+    <div class="box"><h2>Live commentary</h2><ul id="homeFeed" class="comm"></ul><a class="more" href="#/commentary">Full commentary →</a></div>
+    <div>
+      <div class="box"><h2>Top predictors</h2><ol id="homeBoard" class="board"><li>No predictions yet</li></ol><a class="more" href="#/predict">Make a prediction →</a></div>
+      <div class="box"><h2>Fan chat</h2><ul id="homeChat" class="mini"><li>No messages yet</li></ul><a class="more" href="#/chat">Join the chat →</a></div>
+      <div class="box"><h2>Ask AI</h2><p style="color:var(--mut)">Ask who is top scorer, the score or wickets.</p><a class="more" href="#/ask">Ask a question →</a></div>
+    </div>
   </div>
 </div></section>
+
+<section id="v-live" class="view" hidden><div class="wrap cols">
+  <div>
+    <div class="box"><div class="players" id="players"><p class="note">Waiting for the first ball…</p></div>
+      <div class="strip"><small>Last over</small><span id="lastOver"></span><span class="sep"></span><small>This over</small><span id="thisOver"></span></div></div>
+    <div class="box"><h2>Commentary</h2><ul id="liveFeed" class="comm"></ul><a class="more" href="#/commentary">Full commentary →</a></div>
+  </div>
+  <div>
+    <div class="box"><h2>Worm chart</h2><svg id="worm" viewBox="0 0 300 170" role="img" aria-label="Runs per over"></svg></div>
+    <div class="box"><h2>Projected score</h2><div class="tablewrap" id="projTable"></div></div>
+    <div class="box"><h2>Scoring breakdown</h2><div id="breakdown"></div></div>
+  </div>
+</div></section>
+
+<section id="v-scorecard" class="view" hidden><div class="wrap cols">
+  <div>
+    <div class="box"><h2>Batting</h2><div class="tablewrap" id="batTable"><p class="note">Loading…</p></div><p class="total" id="cardTotal"></p></div>
+    <div class="box"><h2>Bowling</h2><div class="tablewrap" id="bowlTable"></div></div>
+  </div>
+  <div><div class="box"><h2>Scoring breakdown</h2><div id="breakdown2"></div></div></div>
+</div></section>
+
+<section id="v-commentary" class="view" hidden><div class="wrap"><div class="box">
+  <div class="filters" id="filters"><button class="on" data-f="">All</button><button data-f="only-w">Wickets</button><button data-f="only-b">4s &amp; 6s</button></div>
+  <ul id="feed" class="comm" aria-label="Ball by ball"></ul></div></div></section>
 
 <section id="v-predict" class="view" hidden><div class="wrap">
-  <h1 class="title">Predict</h1><p class="sub">Pick the runs bucket for the next over. Right range 10 points, neighbouring range 3.</p>
-  <div class="grid2">
-    <div class="card"><h3>Next over</h3><p id="next" class="note" style="margin:0 0 14px">Waiting for the next ball…</p>
+  <div class="pagehead"><h1>Predict the over</h1><p>Right range 10 points, neighbouring range 3. Predictions lock when the over starts.</p></div>
+  <div class="cols even">
+    <div class="box"><h2>Next over</h2><p id="next" class="note" style="margin:0 0 14px">Waiting for the next ball…</p>
       <div id="buckets"><button value="0-5"><span class="num">0-5</span><small>Quiet over</small></button><button value="6-10"><span class="num">6-10</span><small>Steady over</small></button><button value="11+"><span class="num">11+</span><small>Big over</small></button></div>
       <p id="result" class="note" role="status"></p></div>
-    <div class="card"><h3>🏆 Leaderboard</h3><ol id="board" class="board"><li>No predictions yet. Be the first!</li></ol></div>
-  </div>
-</div></section>
-
-<section id="v-commentary" class="view" hidden><div class="wrap">
-  <h1 class="title">Commentary</h1><p class="sub">Every delivery as it happens.</p>
-  <div class="card">
-    <div class="filters" id="filters"><button class="on" data-f="">All</button><button data-f="only-out">Wickets</button><button data-f="only-big">Boundaries</button></div>
-    <ul id="feed" class="list" aria-label="Ball by ball"></ul>
+    <div class="box"><h2>🏆 Leaderboard</h2><ol id="board" class="board"><li>No predictions yet. Be the first!</li></ol></div>
   </div>
 </div></section>
 
 <section id="v-chat" class="view" hidden><div class="wrap">
-  <h1 class="title">Fan chat</h1><p class="sub">Be kind. Abusive messages are blocked automatically.</p>
-  <div class="card"><ul id="chat" aria-live="polite"></ul>
+  <div class="pagehead"><h1>Fan chat</h1><p>Talk cricket with other fans. Abusive messages are blocked automatically.</p></div>
+  <div class="box"><ul id="chat" aria-live="polite"></ul>
     <form id="say"><input name="text" aria-label="Message" placeholder="Say something about the match…" maxlength="300" required><button>Send</button></form>
     <p id="chatError" class="note error" role="alert"></p></div>
 </div></section>
 
-<section id="v-ask" class="view" hidden><div class="wrap">
-  <h1 class="title">Ask AI</h1><p class="sub">Answers come only from this match's data.</p>
-  <div class="card">
-    <div class="ideas"><button data-q="Who is the top scorer?">Top scorer</button><button data-q="What is the score?">Score</button><button data-q="Who has taken wickets?">Wickets</button></div>
+<section id="v-ask" class="view" hidden><div class="wrap"><div class="askapp">
+  <aside class="asidebar"><button class="new" id="newChat">＋ New chat</button><h3>Recent questions</h3><ul id="asks"></ul></aside>
+  <div class="chatmain empty" id="chatmain">
+    <div id="welcome"><h2>What do you want to know?</h2><p>Answers come only from this match's data.</p></div>
     <div id="convo" aria-live="polite"></div>
-    <form id="ask"><input name="question" aria-label="Question" placeholder="Ask about the match…" required><button>Ask</button></form>
+    <form id="ask" class="composer"><input name="question" aria-label="Question" placeholder="Ask about the match…" required><button aria-label="Send">➤</button></form>
+    <div class="ideas"><button data-q="Who is the top scorer?">Top scorer</button><button data-q="What is the score?">Current score</button><button data-q="Who has taken wickets?">Wickets</button></div>
   </div>
-</div></section>
+</div></div></section>
 
-<footer id="foot" hidden>Krikbuzz Live · demo match with simulated balls · built for the India AI Open</footer>
+<footer id="foot" hidden>Krikbuzz · demo match with simulated balls · built for the India AI Open</footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
   const $ = id => document.getElementById(id);
-  const PAGES = ["login", "home", "predict", "commentary", "chat", "ask"];
-  let lastSeq = null, target = null, recent = [], items = [], live = false, toastTimer, mode = "login";
+  const PAGES = ["login", "home", "live", "scorecard", "commentary", "predict", "chat", "ask"];
+  let page = "home", lastSeq = null, target = null, items = [], thisOver = [], prevOver = [], live = false, toastTimer, mode = "login";
+  let striker = "", bowlerName = "", st = { runs: 0, legal: 0, rr: 0 }, myName = "", chats = [];
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch {} },
@@ -209,28 +229,37 @@
   };
   const getUser = () => { try { return JSON.parse(store.get("user")); } catch { return null; } };
   const make = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls || "", textContent: text || "" });
+  const kindOf = b => b.wicket ? "w" : b.extras ? "e" : b.runs === 4 ? "f" : b.runs === 6 ? "s" : b.runs === 0 ? "d" : "n";
+  const labelOf = (b, k) => k === "w" ? "W" : k === "e" ? "Wd" : k === "d" ? "•" : b.runs;
+  const bb = (k, label) => make("span", "bb " + k, label);
+  const initials = name => name.slice(0, 2).toUpperCase();
+  const proj = rate => Math.round(st.runs + (120 - st.legal) * rate / 6);
 
-  /* ---------- pages ---------- */
+  /* pages */
   function route() {
     const user = getUser();
-    let page = location.hash.replace(/^#\/?/, "") || "home";
+    page = location.hash.replace(/^#\/?/, "") || "home";
     if (!PAGES.includes(page)) page = "home";
     if (!user && !sessionStorage.getItem("guest") && page !== "login") return void (location.hash = "#/login");
     if (user && page === "login") return void (location.hash = "#/home");
     PAGES.forEach(p => $("v-" + p).hidden = p !== page);
-    ["nav", "mini", "foot"].forEach(id => $(id).hidden = page === "login");
-    document.querySelectorAll("#links a").forEach(a => a.classList.toggle("on", a.dataset.page === page));
+    const inside = page !== "login";
+    ["nav", "matchbar", "foot"].forEach(id => $(id).hidden = !inside);
+    $("mh").hidden = !["live", "scorecard", "commentary"].includes(page);
+    document.querySelectorAll("#links a, #sub a").forEach(a => a.classList.toggle("on", a.dataset.page === page));
     $("userBox").hidden = !user;
+    myName = user ? user.name : "";
     if (user) $("userName").textContent = `${user.name} (${user.role})`;
-    document.title = (page === "home" ? "Live" : page[0].toUpperCase() + page.slice(1)) + " · Krikbuzz Live";
+    document.title = (page === "home" ? "Home" : page[0].toUpperCase() + page.slice(1)) + " · Krikbuzz";
     window.scrollTo(0, 0);
-    if (page === "predict" || page === "home") loadBoard();
+    if (["home", "predict"].includes(page)) loadBoard();
+    if (["live", "scorecard"].includes(page)) loadCard();
   }
   window.onhashchange = route;
   $("logout").onclick = () => { store.del("token"); store.del("user"); sessionStorage.removeItem("guest"); location.hash = "#/login"; route(); };
   $("guest").onclick = () => sessionStorage.setItem("guest", "1");
 
-  /* ---------- login ---------- */
+  /* login */
   function setMode(m) {
     mode = m;
     $("nameField").hidden = m === "login";
@@ -261,50 +290,59 @@
     } catch { $("me").className = "note error"; $("me").textContent = "Cannot reach server. Try again."; }
   };
 
-  /* ---------- live match ---------- */
+  /* live match */
   function toast(text, kind) {
     $("toast").textContent = text;
     $("toast").className = "show " + kind;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2400);
   }
-  function chip(b) {
-    const kind = b.wicket ? "wicket" : b.extras ? "wide" : b.runs === 4 ? "four" : b.runs === 6 ? "six" : "";
-    return make("span", "chip " + kind, b.wicket ? "W" : b.extras ? "Wd" : b.runs);
+  function stripOf(balls) {
+    const total = balls.reduce((sum, b) => sum + b.runs + b.extras, 0);
+    const nodes = balls.map(b => { const k = kindOf(b); return bb(k, labelOf(b, k)); });
+    return [...nodes, ...(balls.length ? [make("em", "", `= ${total}`)] : [])];
   }
   function row(it) {
-    const li = make("li", it.cls);
-    li.append(make("span", "ov", it.over), make("span", "", it.text));
+    const li = make("li", "k-" + it.k);
+    li.append(make("span", "ov", it.over), bb(it.k, it.label), make("span", "tx", it.text));
     return li;
   }
-  function renderFeeds() {
+  function renderLists() {
     const all = [...items].reverse();
     $("feed").replaceChildren(...all.map(row));
+    $("liveFeed").replaceChildren(...all.slice(0, 10).map(row));
     $("homeFeed").replaceChildren(...all.slice(0, 6).map(row));
+    const hot = all.filter(i => "wfs".includes(i.k)).slice(0, 6).map(it => {
+      const li = make("li", it.k === "w" ? "" : "good");
+      li.append(make("b", "", it.k === "w" ? "WICKET" : it.k === "f" ? "FOUR" : "SIX"), document.createTextNode(`${it.text}`));
+      return li;
+    });
+    if (hot.length) $("highlights").replaceChildren(...hot);
   }
-  $("pips").replaceChildren(...Array.from({ length: 10 }, () => make("span", "pip")));
   function showBall(b) {
-    const score = `${b.score.runs}/${b.score.wickets}`;
-    $("score").textContent = score;
-    $("miniScore").textContent = score;
-    $("miniInfo").textContent = `${b.score.overs} ov · RR ${Number(b.score.runRate).toFixed(2)} · Innings ${b.innings}`;
-    $("miniWho").textContent = `${b.bowler} to ${b.batter}`;
-    [...$("pips").children].forEach((pip, i) => pip.classList.toggle("out", i < b.score.wickets));
-    $("overs").textContent = b.score.overs;
-    $("rr").textContent = Number(b.score.runRate).toFixed(2);
-    $("inn").textContent = b.innings;
-    $("who").textContent = `${b.bowler} to ${b.batter}`;
-    $("latest").textContent = b.commentary;
-    const last = recent[recent.length - 1];
-    if (last && (last.over !== b.over || last.innings !== b.innings)) recent = [];
-    recent.push(b);
-    $("chips").replaceChildren(...recent.map(chip));
+    const score = `${b.score.runs}/${b.score.wickets}`, k = kindOf(b), aBats = b.innings % 2 === 1;
+    const team = aBats ? ["Demo XI", "DX", ""] : ["Sim XI", "SX", "alt"];
+    striker = b.batter; bowlerName = b.bowler;
+    st = { runs: b.score.runs, legal: b.state.legal, rr: Number(b.score.runRate) };
+    $("mhInn").textContent = b.innings;
+    $("mhName").textContent = team[0]; $("mhCrest").textContent = team[1]; $("mhCrest").className = "crest " + team[2];
+    $("mhScore").textContent = score; $("mhOvers").textContent = `(${b.score.overs} ov)`;
+    $("mhRR").textContent = st.rr.toFixed(2); $("mhProj").textContent = `Projected: ${proj(st.rr)}`;
+    $("mhBowl").textContent = `${b.bowler} to ${b.batter}`;
+    $("lastBall").textContent = labelOf(b, k); $("lastBall").className = "lb " + k;
+    $("mbChip").replaceChildren(document.createTextNode(`${team[1]} ${score} (${b.score.overs}) `), make("span", "", "· Live"));
+    $("fA").textContent = aBats ? `${score} (${b.score.overs})` : "Fielding"; $("fA").className = "fs" + (aBats ? " on" : "");
+    $("fB").textContent = aBats ? "Fielding" : `${score} (${b.score.overs})`; $("fB").className = "fs" + (aBats ? "" : " on");
+    $("fStatus").textContent = `${team[0]} ${score} after ${b.score.overs} overs · RR ${st.rr.toFixed(2)}`;
+    const last = thisOver[thisOver.length - 1];
+    if (last && (last.over !== b.over || last.innings !== b.innings)) { prevOver = thisOver; thisOver = []; }
+    thisOver.push(b);
+    $("thisOver").replaceChildren(...stripOf(thisOver)); $("lastOver").replaceChildren(...stripOf(prevOver));
     const ended = b.state.wickets === 10 || b.state.legal === 120;
     target = ended ? { innings: b.innings + 1, over: 0 } : { innings: b.innings, over: b.over + 1 };
     $("next").textContent = `Predictions are open for over ${target.over + 1}`;
-    items.push({ seq: b.seq, over: `${b.over}.${b.ball}`, text: b.commentary, cls: b.wicket ? "out" : b.runs >= 4 ? "big" : "" });
-    items = items.slice(-60);
-    renderFeeds();
+    items = [...items, { seq: b.seq, over: `${b.over}.${b.ball}`, text: b.commentary, k, label: labelOf(b, k) }].slice(-60);
+    renderLists();
     if (live && (b.wicket || b.runs >= 4)) toast(`${b.wicket ? "Wicket" : b.runs === 6 ? "Six" : "Four"} · ${b.bowler} to ${b.batter}`, b.wicket ? "wicket" : "");
   }
   async function connect() {
@@ -322,8 +360,7 @@
       if (b.type === "chat") return addChat(b);
       if (b.type === "commentary") {
         const it = items.find(x => x.seq === b.ballSeq);
-        if (it) { it.text = b.text; renderFeeds(); }
-        if (b.ballSeq === lastSeq) $("latest").textContent = b.text;
+        if (it) { it.text = b.text; renderLists(); }
         return;
       }
       lastSeq = b.seq;
@@ -331,7 +368,66 @@
     };
   }
 
-  /* ---------- predict ---------- */
+  /* scorecard, live details, charts */
+  function table(head, rows) {
+    const t = make("table"), thead = make("thead"), tr = make("tr");
+    head.forEach((h, i) => tr.append(make("th", i ? "n" : "", h)));
+    thead.append(tr); t.append(thead);
+    const body = make("tbody");
+    rows.forEach(r => {
+      const line = make("tr");
+      r.forEach((c, i) => { const td = make("td", i ? "n" : ""); if (c instanceof Node) td.append(c); else td.textContent = c; if (i === 1 && head[1] === "R") td.classList.add("hot"); line.append(td); });
+      body.append(line);
+    });
+    t.append(body);
+    return t;
+  }
+  const sr = s => s.balls ? (s.runs * 100 / s.balls).toFixed(1) : "0.0";
+  function worm(points) {
+    const svg = $("worm"), NS = "http://www.w3.org/2000/svg", pts = [[0, 0], ...points];
+    const maxY = Math.max(40, Math.ceil(Math.max(...pts.map(p => p[1])) / 20) * 20), x = o => 28 + o * 12, y = r => 150 - r * 130 / maxY;
+    const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); if (text) e.textContent = text; return e; };
+    const out = [];
+    for (let r = 0; r <= maxY; r += maxY / 4) { out.push(el("line", { x1: 28, x2: 270, y1: y(r), y2: y(r), stroke: "#e1e7e3" }), el("text", { x: 4, y: y(r) + 3 }, Math.round(r))); }
+    [0, 5, 10, 15, 20].forEach(o => out.push(el("text", { x: x(o) - 4, y: 164 }, o)));
+    out.push(el("polyline", { points: pts.map(p => `${x(p[0])},${y(p[1])}`).join(" "), fill: "none", stroke: "#13805a", "stroke-width": 2.5 }));
+    const end = pts[pts.length - 1];
+    out.push(el("circle", { cx: x(end[0]), cy: y(end[1]), r: 3.5, fill: "#0c5a3f" }));
+    svg.replaceChildren(...out);
+  }
+  async function loadCard() {
+    try {
+      const res = await fetch("/api/matches/demo/scorecard");
+      if (!res.ok) return;
+      const d = await res.json();
+      const bats = Object.entries(d.batters).map(([name, s]) => {
+        const cell = make("span", "", name + (name === striker ? " *" : "")); cell.append(make("small", "", s.out ? "out" : "not out"));
+        return [cell, s.runs, s.balls, s.fours, s.sixes, sr(s)];
+      });
+      $("batTable").replaceChildren(table(["Batter", "R", "B", "4s", "6s", "SR"], bats));
+      $("cardTotal").textContent = `Total ${d.score.runs}/${d.score.wickets} (${d.score.overs} ov)`;
+      const bowls = Object.entries(d.bowlers).map(([name, s]) => [name, `${Math.floor(s.balls / 6)}.${s.balls % 6}`, s.runs_conceded, s.wickets, s.balls ? (s.runs_conceded * 6 / s.balls).toFixed(1) : "0.0"]);
+      $("bowlTable").replaceChildren(table(["Bowler", "O", "R", "W", "Econ"], bowls));
+      const cards = Object.entries(d.batters).filter(([, s]) => !s.out).slice(-2).map(([name, s]) => {
+        const c = make("div", "pl"), t = make("div");
+        t.append(make("small", "", name + (name === striker ? " *" : "")), make("b", "num", `${s.runs} (${s.balls})`));
+        c.append(make("span", "av", initials(name)), t);
+        return c;
+      });
+      const bw = d.bowlers[bowlerName];
+      if (bw) { const c = make("div", "pl bowl"), t = make("div"); t.append(make("small", "", bowlerName), make("b", "num", `${bw.wickets}-${bw.runs_conceded} (${Math.floor(bw.balls / 6)}.${bw.balls % 6})`)); c.append(make("span", "av", initials(bowlerName)), t); cards.push(c); }
+      if (cards.length) $("players").replaceChildren(...cards);
+      worm(d.worm);
+      $("projTable").replaceChildren(table(["Run rate", "Projected"], [[`Current ${st.rr.toFixed(2)}`, proj(st.rr)], ...[6, 8, 10, 12].map(r => [`${r}.0`, proj(r)])]));
+      const x = d.breakdown, line = (a, b) => { const r = make("div", "stat"); r.append(make("span", "", a), make("b", "", b)); return r; };
+      const rows = [line("Fours", x.fours), line("Sixes", x.sixes), line("Runs in boundaries", x.fours * 4 + x.sixes * 6), line("Dot balls", x.balls ? Math.round(x.dots * 100 / x.balls) + "%" : "–"), line("Extras", x.extras)];
+      $("breakdown").replaceChildren(...rows);
+      $("breakdown2").replaceChildren(...[line("Fours", x.fours), line("Sixes", x.sixes), line("Runs in boundaries", x.fours * 4 + x.sixes * 6), line("Dot balls", x.balls ? Math.round(x.dots * 100 / x.balls) + "%" : "–"), line("Extras", x.extras)]);
+    } catch {}
+  }
+  setInterval(() => { if (["live", "scorecard"].includes(page)) loadCard(); }, 5000);
+
+  /* predict */
   $("buckets").onclick = async event => {
     const button = event.target.closest("button");
     if (!button || !target) return;
@@ -346,33 +442,31 @@
     try {
       const { leaderboard } = await (await fetch("/api/matches/demo/leaderboard")).json();
       if (!leaderboard.length) return;
-      const build = (row, i) => {
-        const li = make("li"), pts = make("b", "", `${row.points} pts`);
-        li.append(make("span", "", `${["🥇", "🥈", "🥉"][i] || "#" + (i + 1)}  ${row.name}`), pts);
-        return li;
-      };
+      const build = (row, i) => { const li = make("li"); li.append(make("span", "", `${["🥇", "🥈", "🥉"][i] || "#" + (i + 1)}  ${row.name}`), make("b", "", `${row.points} pts`)); return li; };
       $("board").replaceChildren(...leaderboard.map(build));
       $("homeBoard").replaceChildren(...leaderboard.slice(0, 3).map(build));
     } catch {}
   }
+  setInterval(loadBoard, 10000);
 
-  /* ---------- commentary filters ---------- */
   $("filters").onclick = event => {
     const button = event.target.closest("button");
     if (!button) return;
     $("filters").querySelectorAll("button").forEach(b => b.classList.toggle("on", b === button));
-    $("feed").classList.remove("only-out", "only-big");
+    $("feed").classList.remove("only-w", "only-b");
     if (button.dataset.f) $("feed").classList.add(button.dataset.f);
   };
 
-  /* ---------- chat ---------- */
+  /* chat */
   function addChat(m) {
-    const li = make("li"), body = make("span");
-    body.append(make("b", "", m.name + ": "), document.createTextNode(m.text));
-    li.append(make("span", "av", (m.name || "?")[0].toUpperCase()), body);
+    const li = make("li", m.name === myName ? "mine" : ""), bubble = make("div", "b");
+    bubble.append(make("b", "", m.name), document.createTextNode(m.text));
+    li.append(make("span", "av2", initials(m.name || "?")), bubble);
     $("chat").append(li);
-    if ($("chat").children.length > 50) $("chat").firstChild.remove();
+    if ($("chat").children.length > 60) $("chat").firstChild.remove();
     $("chat").scrollTop = $("chat").scrollHeight;
+    chats = [...chats, m].slice(-3);
+    $("homeChat").replaceChildren(...chats.map(c => make("li", "", `${c.name}: ${c.text}`)));
   }
   $("say").onsubmit = async event => {
     event.preventDefault();
@@ -383,32 +477,35 @@
     } catch { $("chatError").textContent = "Cannot reach server. Try again."; }
   };
 
-  /* ---------- ask ai ---------- */
+  /* ask ai */
+  const recentAsks = () => { try { return JSON.parse(store.get("asks")) || []; } catch { return []; } };
+  function drawAsks() {
+    $("asks").replaceChildren(...recentAsks().map(q => { const li = make("li"), b = make("button", "", q); b.onclick = () => ask(q); li.append(b); return li; }));
+  }
   function bubble(text, who) {
     const el = make("div", "bub " + who, text);
     $("convo").append(el);
     $("convo").scrollTop = $("convo").scrollHeight;
     return el;
   }
-  $("ask").onsubmit = async event => {
-    event.preventDefault();
-    const question = new FormData(event.target).get("question");
+  async function ask(question) {
+    $("chatmain").classList.remove("empty");
     bubble(question, "me");
+    store.set("asks", JSON.stringify([question, ...recentAsks().filter(q => q !== question)].slice(0, 10)));
+    drawAsks();
     const reply = bubble("Thinking…", "ai");
-    event.target.reset();
     try {
       const { data } = await post("matches/demo/ask", { question });
       reply.textContent = data.answer || "I could not answer that.";
     } catch { reply.textContent = "Cannot reach server. Try again."; }
-  };
-  document.querySelector(".ideas").onclick = event => {
-    const q = event.target.dataset.q;
-    if (q) { $("ask").question.value = q; $("ask").requestSubmit(); }
-  };
+  }
+  $("ask").onsubmit = event => { event.preventDefault(); const q = new FormData(event.target).get("question"); event.target.reset(); ask(q); };
+  $("newChat").onclick = () => { $("convo").replaceChildren(); $("chatmain").classList.add("empty"); };
+  document.querySelector(".ideas").onclick = event => { if (event.target.dataset.q) ask(event.target.dataset.q); };
 
   route();
   loadBoard();
-  setInterval(loadBoard, 10000);
+  drawAsks();
   fetch("/api/matches/demo/chat").then(r => r.json()).then(d => d.messages.forEach(addChat)).catch(() => {});
   connect();
 </script>
